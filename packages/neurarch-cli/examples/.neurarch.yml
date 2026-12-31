@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://neurarch.com/schema/neurarch-policy-v1.json
+#
+# A repository policy for the neurarch pre-checks. Copy to the repo root.
+# Full reference: README.md, "A policy the repo checks in".
+version: 1
+
+# Presets first, in order; this file wins. neurarch>strict promotes borderline
+# memory and expired waivers to blocks; neurarch>advisory blocks nothing.
+extends:
+  - neurarch>recommended
+  # - github>your-org/neurarch-policy#v1      # an org preset: default.yml at the tag
+  # - local>policies/training.yml              # a file in this repo
+
+defaults:
+  gpu: h100            # the card a check assumes when the command names none
+  cards: [h100, a100-80g]   # the fleet a fit is judged against
+  headroom: 1.15       # multiplier on a predicted peak
+  seq_len: 4096        # tokens per sample when the command names none
+
+budget:
+  max_params: 70B
+  max_cost_per_run_usd: 2000
+  cards_allowed: [h100, a100]
+
+engines: [vllm, sglang]
+
+rules:
+  layout/pipeline-bubble: block      # off | info | warn | block
+  serve/rope-static: off
+  "memory/*": block                  # a wildcard re-levels warnings and blocks, never info notes
+
+waivers:
+  - rule: layout/stage-imbalance
+    path: "recipes/qwen3/**"
+    owner: "@li"
+    reason: "LM head stage measured at 1.17x on our cluster; rebalance lands with the v2 recipe"
+    created: 2026-10-14
+    expires: 2026-12-15
+  - rule: serve/context-over-derived
+    model: "Qwen/*"
+    cluster: "staging-*"
+    owner: "@ana"
+    reason: "YaRN x4 validated to 131k on our eval set"
+    # no created: the git blame date of this entry. No expires: created + 30 days.

@@ -1,0 +1,26 @@
+{
+  "name": "neurarch-source",
+  "private": true,
+  "version": "0.5.9",
+  "description": "Source of the neurarch CLI (npm: neurarch), the release gate for open-weight models.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "npm run build:policy-cli && npm run build:attest-cli && npm run build:hf-cli",
+    "build:policy-cli": "esbuild src/utils/policy/index.ts --bundle --preserve-symlinks --format=esm --platform=neutral --outfile=packages/neurarch-cli/policy.bundle.mjs",
+    "build:attest-cli": "esbuild src/utils/attestation/index.ts --bundle --preserve-symlinks --format=esm --platform=neutral --outfile=packages/neurarch-cli/attest.bundle.mjs",
+    "build:hf-cli": "esbuild scripts/cliEngine.entry.ts --bundle --preserve-symlinks --format=esm --platform=node --alias:@/utils/telemetry=./scripts/cliStubs/telemetry.ts --alias:@/utils/toastStore=./scripts/cliStubs/toastStore.ts --alias:@/utils/providerStore=./scripts/cliStubs/providerStore.ts --alias:@=./src --outfile=packages/neurarch-cli/engine.bundle.mjs",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@huggingface/jinja": "0.5.10",
+    "@types/node": "25.6.0",
+    "esbuild": "0.28.2",
+    "vite": "7.3.6",
+    "vitest": "4.1.10",
+    "yaml": "2.9.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

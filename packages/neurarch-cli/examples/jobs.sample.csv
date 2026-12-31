@@ -1,0 +1,7 @@
+job_id,model,gpu,batch,hours,seq_len,lora_rank
+ft-qwen-small,Qwen/Qwen3-0.6B,8xH100,8,6,2048,
+lora-qwen-8b,Qwen/Qwen3-8B,A100-80,4,12,2048,16
+bert-classifier,bert-base-uncased,A100-80,32,3,512,
+tinyllama-lora,TinyLlama/TinyLlama-1.1B-Chat-v1.0,H100,8,5,2048,8
+phi3-sft,microsoft/Phi-3-mini-4k-instruct,A100-40,8,10,4096,
+gpt2-pretrain,openai-community/gpt2,4xA100-80,16,24,1024,

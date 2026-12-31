@@ -1,0 +1,33 @@
+# .github/workflows/neurarch-watch.yml
+#
+# Once a day, compares the Hugging Face models this repository pins against
+# the upstream change record at neurarch.com/changes, and opens or updates one
+# issue per model when something changed after the pinned commit (a chat
+# template that renders a different prompt, moved weight hashes, an erased
+# commit, a licence or remote-code change, a host retirement date, a newer
+# commit on main). Reruns update the same issue, found by a marker in its
+# body; nothing is closed automatically. The job exits 0 whatever it finds;
+# add --fail-on chat-template,weights,erased-commit to turn those red.
+name: neurarch watch
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Upstream changes since the pins
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # HF_TOKEN: ${{ secrets.HF_TOKEN }}   # for gated repositories
+        run: npx -y neurarch@latest watch . --github-issue

@@ -1,0 +1,6300 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`blockLibrary: registry ⇄ factory parity > produces a stable structural snapshot for every block 1`] = `
+{
+  "actor-critic-block": {
+    "comps": [
+      {
+        "id": "enc1",
+        "name": "shared_fc1",
+        "params": {
+          "bias": true,
+          "outFeatures": 256,
+        },
+        "scope": "actor_critic_block",
+        "type": "linear",
+      },
+      {
+        "id": "enc2",
+        "name": "shared_relu",
+        "params": {},
+        "scope": "actor_critic_block",
+        "type": "relu",
+      },
+      {
+        "id": "act",
+        "name": "actor_head",
+        "params": {
+          "actionDim": 4,
+        },
+        "scope": "actor_critic_block",
+        "type": "actorHead",
+      },
+      {
+        "id": "cri",
+        "name": "critic_head",
+        "params": {
+          "valueDim": 1,
+        },
+        "scope": "actor_critic_block",
+        "type": "criticHead",
+      },
+      {
+        "id": "po",
+        "name": "policy_out",
+        "params": {},
+        "scope": "actor_critic_block",
+        "type": "softmax",
+      },
+      {
+        "id": "vo",
+        "name": "value_out",
+        "params": {
+          "bias": true,
+          "outFeatures": 1,
+        },
+        "scope": "actor_critic_block",
+        "type": "linear",
+      },
+    ],
+    "conns": [
+      {
+        "from": "enc1",
+        "to": "enc2",
+      },
+      {
+        "from": "enc2",
+        "to": "act",
+      },
+      {
+        "from": "enc2",
+        "to": "cri",
+      },
+      {
+        "from": "act",
+        "to": "po",
+      },
+      {
+        "from": "cri",
+        "to": "vo",
+      },
+    ],
+  },
+  "adapter-block": {
+    "comps": [
+      {
+        "id": "down",
+        "name": "down_project",
+        "params": {
+          "bias": true,
+          "outFeatures": 64,
+        },
+        "scope": "adapter_block",
+        "type": "linear",
+      },
+      {
+        "id": "r",
+        "name": "adapter_relu",
+        "params": {},
+        "scope": "adapter_block",
+        "type": "relu",
+      },
+      {
+        "id": "up",
+        "name": "up_project",
+        "params": {
+          "bias": true,
+          "outFeatures": 768,
+        },
+        "scope": "adapter_block",
+        "type": "linear",
+      },
+      {
+        "id": "add",
+        "name": "residual",
+        "params": {},
+        "scope": "adapter_block",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "down",
+        "to": "r",
+      },
+      {
+        "from": "r",
+        "to": "up",
+      },
+      {
+        "from": "up",
+        "to": "add",
+      },
+    ],
+  },
+  "aspp-block": {
+    "comps": [
+      {
+        "id": "b1",
+        "name": "aspp_1x1",
+        "params": {
+          "kernelSize": 1,
+          "outChannels": 256,
+        },
+        "scope": "aspp_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "b2",
+        "name": "aspp_d6",
+        "params": {
+          "dilation": 6,
+          "kernelSize": 3,
+          "outChannels": 256,
+          "padding": 6,
+        },
+        "scope": "aspp_block",
+        "type": "dilatedConv2d",
+      },
+      {
+        "id": "b3",
+        "name": "aspp_d12",
+        "params": {
+          "dilation": 12,
+          "kernelSize": 3,
+          "outChannels": 256,
+          "padding": 12,
+        },
+        "scope": "aspp_block",
+        "type": "dilatedConv2d",
+      },
+      {
+        "id": "b4",
+        "name": "aspp_d18",
+        "params": {
+          "dilation": 18,
+          "kernelSize": 3,
+          "outChannels": 256,
+          "padding": 18,
+        },
+        "scope": "aspp_block",
+        "type": "dilatedConv2d",
+      },
+      {
+        "id": "cat",
+        "name": "concat",
+        "params": {
+          "dim": 1,
+        },
+        "scope": "aspp_block",
+        "type": "concatenate",
+      },
+      {
+        "id": "out",
+        "name": "project_1x1",
+        "params": {
+          "kernelSize": 1,
+          "outChannels": 256,
+        },
+        "scope": "aspp_block",
+        "type": "conv2d",
+      },
+    ],
+    "conns": [
+      {
+        "from": "b1",
+        "to": "cat",
+      },
+      {
+        "from": "b2",
+        "to": "cat",
+      },
+      {
+        "from": "b3",
+        "to": "cat",
+      },
+      {
+        "from": "b4",
+        "to": "cat",
+      },
+      {
+        "from": "cat",
+        "to": "out",
+      },
+    ],
+  },
+  "attention-block": {
+    "comps": [
+      {
+        "id": "ln",
+        "name": "ln_attn",
+        "params": {
+          "normalizedShape": 512,
+        },
+        "scope": "attention_block",
+        "type": "layerNorm",
+      },
+      {
+        "id": "mha",
+        "name": "mha",
+        "params": {
+          "dropout": 0.1,
+          "embedDim": 512,
+          "numHeads": 8,
+        },
+        "scope": "attention_block",
+        "type": "multiHeadAttention",
+      },
+      {
+        "id": "add",
+        "name": "residual",
+        "params": {},
+        "scope": "attention_block",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "ln",
+        "to": "mha",
+      },
+      {
+        "from": "mha",
+        "to": "add",
+      },
+    ],
+  },
+  "autoencoder": {
+    "comps": [
+      {
+        "id": "inp",
+        "name": "input",
+        "params": {
+          "shape": [
+            784,
+          ],
+        },
+        "scope": "autoencoder",
+        "type": "input",
+      },
+      {
+        "id": "e1",
+        "name": "encoder_1",
+        "params": {
+          "bias": true,
+          "outFeatures": 256,
+        },
+        "scope": "autoencoder",
+        "type": "linear",
+      },
+      {
+        "id": "er1",
+        "name": "enc_relu_1",
+        "params": {},
+        "scope": "autoencoder",
+        "type": "relu",
+      },
+      {
+        "id": "e2",
+        "name": "latent",
+        "params": {
+          "bias": true,
+          "outFeatures": 64,
+        },
+        "scope": "autoencoder",
+        "type": "linear",
+      },
+      {
+        "id": "d1",
+        "name": "decoder_1",
+        "params": {
+          "bias": true,
+          "outFeatures": 256,
+        },
+        "scope": "autoencoder",
+        "type": "linear",
+      },
+      {
+        "id": "dr1",
+        "name": "dec_relu_1",
+        "params": {},
+        "scope": "autoencoder",
+        "type": "relu",
+      },
+      {
+        "id": "d2",
+        "name": "decoder_2",
+        "params": {
+          "bias": true,
+          "outFeatures": 784,
+        },
+        "scope": "autoencoder",
+        "type": "linear",
+      },
+      {
+        "id": "out",
+        "name": "output",
+        "params": {},
+        "scope": "autoencoder",
+        "type": "output",
+      },
+    ],
+    "conns": [
+      {
+        "from": "inp",
+        "to": "e1",
+      },
+      {
+        "from": "e1",
+        "to": "er1",
+      },
+      {
+        "from": "er1",
+        "to": "e2",
+      },
+      {
+        "from": "e2",
+        "to": "d1",
+      },
+      {
+        "from": "d1",
+        "to": "dr1",
+      },
+      {
+        "from": "dr1",
+        "to": "d2",
+      },
+      {
+        "from": "d2",
+        "to": "out",
+      },
+    ],
+  },
+  "bert-encoder-stack": {
+    "comps": [
+      {
+        "id": "emb",
+        "name": "token_embed",
+        "params": {
+          "embeddingDim": 768,
+          "numEmbeddings": 30522,
+        },
+        "scope": "bert_encoder_stack",
+        "type": "embedding",
+      },
+      {
+        "id": "lpe",
+        "name": "pos_embed",
+        "params": {
+          "embedDim": 768,
+          "maxLen": 512,
+        },
+        "scope": "bert_encoder_stack",
+        "type": "learnedPositionalEmbedding",
+      },
+      {
+        "id": "t0_ln",
+        "name": "enc1_ln1",
+        "params": {
+          "normalizedShape": 768,
+        },
+        "scope": "bert_encoder_stack",
+        "type": "layerNorm",
+      },
+      {
+        "id": "t0_mha",
+        "name": "enc1_attn",
+        "params": {
+          "embedDim": 768,
+          "numHeads": 12,
+        },
+        "scope": "bert_encoder_stack",
+        "type": "multiHeadAttention",
+      },
+      {
+        "id": "t0_a1",
+        "name": "enc1_add1",
+        "params": {},
+        "scope": "bert_encoder_stack",
+        "type": "add",
+      },
+      {
+        "id": "t0_ln2",
+        "name": "enc1_ln2",
+        "params": {
+          "normalizedShape": 768,
+        },
+        "scope": "bert_encoder_stack",
+        "type": "layerNorm",
+      },
+      {
+        "id": "t0_ff",
+        "name": "enc1_ffn",
+        "params": {
+          "embedDim": 768,
+          "ffDim": 3072,
+        },
+        "scope": "bert_encoder_stack",
+        "type": "feedForward",
+      },
+      {
+        "id": "t0_a2",
+        "name": "enc1_add2",
+        "params": {},
+        "scope": "bert_encoder_stack",
+        "type": "add",
+      },
+      {
+        "id": "t1_ln",
+        "name": "enc2_ln1",
+        "params": {
+          "normalizedShape": 768,
+        },
+        "scope": "bert_encoder_stack",
+        "type": "layerNorm",
+      },
+      {
+        "id": "t1_mha",
+        "name": "enc2_attn",
+        "params": {
+          "embedDim": 768,
+          "numHeads": 12,
+        },
+        "scope": "bert_encoder_stack",
+        "type": "multiHeadAttention",
+      },
+      {
+        "id": "t1_a1",
+        "name": "enc2_add1",
+        "params": {},
+        "scope": "bert_encoder_stack",
+        "type": "add",
+      },
+      {
+        "id": "t1_ln2",
+        "name": "enc2_ln2",
+        "params": {
+          "normalizedShape": 768,
+        },
+        "scope": "bert_encoder_stack",
+        "type": "layerNorm",
+      },
+      {
+        "id": "t1_ff",
+        "name": "enc2_ffn",
+        "params": {
+          "embedDim": 768,
+          "ffDim": 3072,
+        },
+        "scope": "bert_encoder_stack",
+        "type": "feedForward",
+      },
+      {
+        "id": "t1_a2",
+        "name": "enc2_add2",
+        "params": {},
+        "scope": "bert_encoder_stack",
+        "type": "add",
+      },
+      {
+        "id": "t2_ln",
+        "name": "enc3_ln1",
+        "params": {
+          "normalizedShape": 768,
+        },
+        "scope": "bert_encoder_stack",
+        "type": "layerNorm",
+      },
+      {
+        "id": "t2_mha",
+        "name": "enc3_attn",
+        "params": {
+          "embedDim": 768,
+          "numHeads": 12,
+        },
+        "scope": "bert_encoder_stack",
+        "type": "multiHeadAttention",
+      },
+      {
+        "id": "t2_a1",
+        "name": "enc3_add1",
+        "params": {},
+        "scope": "bert_encoder_stack",
+        "type": "add",
+      },
+      {
+        "id": "t2_ln2",
+        "name": "enc3_ln2",
+        "params": {
+          "normalizedShape": 768,
+        },
+        "scope": "bert_encoder_stack",
+        "type": "layerNorm",
+      },
+      {
+        "id": "t2_ff",
+        "name": "enc3_ffn",
+        "params": {
+          "embedDim": 768,
+          "ffDim": 3072,
+        },
+        "scope": "bert_encoder_stack",
+        "type": "feedForward",
+      },
+      {
+        "id": "t2_a2",
+        "name": "enc3_add2",
+        "params": {},
+        "scope": "bert_encoder_stack",
+        "type": "add",
+      },
+      {
+        "id": "t3_ln",
+        "name": "enc4_ln1",
+        "params": {
+          "normalizedShape": 768,
+        },
+        "scope": "bert_encoder_stack",
+        "type": "layerNorm",
+      },
+      {
+        "id": "t3_mha",
+        "name": "enc4_attn",
+        "params": {
+          "embedDim": 768,
+          "numHeads": 12,
+        },
+        "scope": "bert_encoder_stack",
+        "type": "multiHeadAttention",
+      },
+      {
+        "id": "t3_a1",
+        "name": "enc4_add1",
+        "params": {},
+        "scope": "bert_encoder_stack",
+        "type": "add",
+      },
+      {
+        "id": "t3_ln2",
+        "name": "enc4_ln2",
+        "params": {
+          "normalizedShape": 768,
+        },
+        "scope": "bert_encoder_stack",
+        "type": "layerNorm",
+      },
+      {
+        "id": "t3_ff",
+        "name": "enc4_ffn",
+        "params": {
+          "embedDim": 768,
+          "ffDim": 3072,
+        },
+        "scope": "bert_encoder_stack",
+        "type": "feedForward",
+      },
+      {
+        "id": "t3_a2",
+        "name": "enc4_add2",
+        "params": {},
+        "scope": "bert_encoder_stack",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "emb",
+        "to": "lpe",
+      },
+      {
+        "from": "lpe",
+        "to": "t0_ln",
+      },
+      {
+        "from": "t0_ln",
+        "to": "t0_mha",
+      },
+      {
+        "from": "t0_mha",
+        "to": "t0_a1",
+      },
+      {
+        "from": "t0_a1",
+        "to": "t0_ln2",
+      },
+      {
+        "from": "t0_ln2",
+        "to": "t0_ff",
+      },
+      {
+        "from": "t0_ff",
+        "to": "t0_a2",
+      },
+      {
+        "from": "t0_a2",
+        "to": "t1_ln",
+      },
+      {
+        "from": "t1_ln",
+        "to": "t1_mha",
+      },
+      {
+        "from": "t1_mha",
+        "to": "t1_a1",
+      },
+      {
+        "from": "t1_a1",
+        "to": "t1_ln2",
+      },
+      {
+        "from": "t1_ln2",
+        "to": "t1_ff",
+      },
+      {
+        "from": "t1_ff",
+        "to": "t1_a2",
+      },
+      {
+        "from": "t1_a2",
+        "to": "t2_ln",
+      },
+      {
+        "from": "t2_ln",
+        "to": "t2_mha",
+      },
+      {
+        "from": "t2_mha",
+        "to": "t2_a1",
+      },
+      {
+        "from": "t2_a1",
+        "to": "t2_ln2",
+      },
+      {
+        "from": "t2_ln2",
+        "to": "t2_ff",
+      },
+      {
+        "from": "t2_ff",
+        "to": "t2_a2",
+      },
+      {
+        "from": "t2_a2",
+        "to": "t3_ln",
+      },
+      {
+        "from": "t3_ln",
+        "to": "t3_mha",
+      },
+      {
+        "from": "t3_mha",
+        "to": "t3_a1",
+      },
+      {
+        "from": "t3_a1",
+        "to": "t3_ln2",
+      },
+      {
+        "from": "t3_ln2",
+        "to": "t3_ff",
+      },
+      {
+        "from": "t3_ff",
+        "to": "t3_a2",
+      },
+    ],
+  },
+  "bilstm-encoder": {
+    "comps": [
+      {
+        "id": "emb",
+        "name": "embedding",
+        "params": {
+          "embeddingDim": 256,
+          "numEmbeddings": 10000,
+        },
+        "scope": "bilstm_encoder",
+        "type": "embedding",
+      },
+      {
+        "id": "lstm",
+        "name": "bilstm",
+        "params": {
+          "dropout": 0.1,
+          "hiddenSize": 256,
+          "inputSize": 256,
+          "numLayers": 2,
+        },
+        "scope": "bilstm_encoder",
+        "type": "bidirectionalLSTM",
+      },
+      {
+        "id": "lin",
+        "name": "projection",
+        "params": {
+          "bias": true,
+          "outFeatures": 256,
+        },
+        "scope": "bilstm_encoder",
+        "type": "linear",
+      },
+    ],
+    "conns": [
+      {
+        "from": "emb",
+        "to": "lstm",
+      },
+      {
+        "from": "lstm",
+        "to": "lin",
+      },
+    ],
+  },
+  "bottleneck-block": {
+    "comps": [
+      {
+        "id": "c1",
+        "name": "conv_1x1_in",
+        "params": {
+          "inChannels": 256,
+          "kernelSize": 1,
+          "outChannels": 64,
+        },
+        "scope": "bottleneck_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "b1",
+        "name": "bn_1",
+        "params": {
+          "numFeatures": 64,
+        },
+        "scope": "bottleneck_block",
+        "type": "batchNorm",
+      },
+      {
+        "id": "r1",
+        "name": "relu_1",
+        "params": {},
+        "scope": "bottleneck_block",
+        "type": "relu",
+      },
+      {
+        "id": "c2",
+        "name": "conv_3x3",
+        "params": {
+          "inChannels": 64,
+          "kernelSize": 3,
+          "outChannels": 64,
+          "padding": 1,
+        },
+        "scope": "bottleneck_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "b2",
+        "name": "bn_2",
+        "params": {
+          "numFeatures": 64,
+        },
+        "scope": "bottleneck_block",
+        "type": "batchNorm",
+      },
+      {
+        "id": "r2",
+        "name": "relu_2",
+        "params": {},
+        "scope": "bottleneck_block",
+        "type": "relu",
+      },
+      {
+        "id": "c3",
+        "name": "conv_1x1_out",
+        "params": {
+          "inChannels": 64,
+          "kernelSize": 1,
+          "outChannels": 256,
+        },
+        "scope": "bottleneck_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "b3",
+        "name": "bn_3",
+        "params": {
+          "numFeatures": 256,
+        },
+        "scope": "bottleneck_block",
+        "type": "batchNorm",
+      },
+      {
+        "id": "add",
+        "name": "add",
+        "params": {},
+        "scope": "bottleneck_block",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "c1",
+        "to": "b1",
+      },
+      {
+        "from": "b1",
+        "to": "r1",
+      },
+      {
+        "from": "r1",
+        "to": "c2",
+      },
+      {
+        "from": "c2",
+        "to": "b2",
+      },
+      {
+        "from": "b2",
+        "to": "r2",
+      },
+      {
+        "from": "r2",
+        "to": "c3",
+      },
+      {
+        "from": "c3",
+        "to": "b3",
+      },
+      {
+        "from": "b3",
+        "to": "add",
+      },
+      {
+        "from": "c1",
+        "to": "add",
+      },
+    ],
+  },
+  "causal-attention-block": {
+    "comps": [
+      {
+        "id": "ln",
+        "name": "ln_causal",
+        "params": {
+          "normalizedShape": 512,
+        },
+        "scope": "causal_attn_block",
+        "type": "layerNorm",
+      },
+      {
+        "id": "mha",
+        "name": "causal_mha",
+        "params": {
+          "dropout": 0.1,
+          "embedDim": 512,
+          "numHeads": 8,
+        },
+        "scope": "causal_attn_block",
+        "type": "multiHeadAttention",
+      },
+      {
+        "id": "add",
+        "name": "residual",
+        "params": {},
+        "scope": "causal_attn_block",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "ln",
+        "to": "mha",
+      },
+      {
+        "from": "mha",
+        "to": "add",
+      },
+    ],
+  },
+  "cbam-block": {
+    "comps": [
+      {
+        "id": "gap",
+        "name": "gap",
+        "params": {},
+        "scope": "cbam_block",
+        "type": "globalAvgPool2d",
+      },
+      {
+        "id": "gmp",
+        "name": "gmp",
+        "params": {},
+        "scope": "cbam_block",
+        "type": "globalAvgPool2d",
+      },
+      {
+        "id": "fc1",
+        "name": "fc_reduce",
+        "params": {
+          "bias": false,
+          "outFeatures": 16,
+        },
+        "scope": "cbam_block",
+        "type": "linear",
+      },
+      {
+        "id": "r1",
+        "name": "relu",
+        "params": {},
+        "scope": "cbam_block",
+        "type": "relu",
+      },
+      {
+        "id": "fc2",
+        "name": "fc_expand",
+        "params": {
+          "bias": false,
+          "outFeatures": 256,
+        },
+        "scope": "cbam_block",
+        "type": "linear",
+      },
+      {
+        "id": "sig1",
+        "name": "ch_sig",
+        "params": {},
+        "scope": "cbam_block",
+        "type": "sigmoid",
+      },
+      {
+        "id": "add1",
+        "name": "ch_scale",
+        "params": {},
+        "scope": "cbam_block",
+        "type": "add",
+      },
+      {
+        "id": "sig2",
+        "name": "sp_sig",
+        "params": {},
+        "scope": "cbam_block",
+        "type": "sigmoid",
+      },
+      {
+        "id": "add2",
+        "name": "sp_scale",
+        "params": {},
+        "scope": "cbam_block",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "gap",
+        "to": "fc1",
+      },
+      {
+        "from": "gmp",
+        "to": "fc1",
+      },
+      {
+        "from": "fc1",
+        "to": "r1",
+      },
+      {
+        "from": "r1",
+        "to": "fc2",
+      },
+      {
+        "from": "fc2",
+        "to": "sig1",
+      },
+      {
+        "from": "sig1",
+        "to": "add1",
+      },
+      {
+        "from": "add1",
+        "to": "sig2",
+      },
+      {
+        "from": "sig2",
+        "to": "add2",
+      },
+    ],
+  },
+  "clip-block": {
+    "comps": [
+      {
+        "id": "ic",
+        "name": "img_conv",
+        "params": {
+          "kernelSize": 3,
+          "outChannels": 64,
+          "padding": 1,
+        },
+        "scope": "clip_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "ip",
+        "name": "img_pool",
+        "params": {
+          "outputSize": [
+            1,
+            1,
+          ],
+        },
+        "scope": "clip_block",
+        "type": "adaptiveAvgPool2d",
+      },
+      {
+        "id": "if",
+        "name": "img_flatten",
+        "params": {},
+        "scope": "clip_block",
+        "type": "flatten",
+      },
+      {
+        "id": "ipr",
+        "name": "img_proj",
+        "params": {
+          "inFeatures": 64,
+          "outFeatures": 512,
+        },
+        "scope": "clip_block",
+        "type": "projection",
+      },
+      {
+        "id": "te",
+        "name": "text_embed",
+        "params": {
+          "embedDim": 512,
+          "vocabSize": 49408,
+        },
+        "scope": "clip_block",
+        "type": "embedding",
+      },
+      {
+        "id": "ta",
+        "name": "text_attn",
+        "params": {
+          "embedDim": 512,
+          "numHeads": 8,
+        },
+        "scope": "clip_block",
+        "type": "multiHeadAttention",
+      },
+      {
+        "id": "tpr",
+        "name": "text_proj",
+        "params": {
+          "inFeatures": 512,
+          "outFeatures": 512,
+        },
+        "scope": "clip_block",
+        "type": "projection",
+      },
+      {
+        "id": "fn1",
+        "name": "img_norm",
+        "params": {
+          "normalizedShape": 512,
+        },
+        "scope": "clip_block",
+        "type": "layerNorm",
+      },
+      {
+        "id": "fn2",
+        "name": "text_norm",
+        "params": {
+          "normalizedShape": 512,
+        },
+        "scope": "clip_block",
+        "type": "layerNorm",
+      },
+      {
+        "id": "sim",
+        "name": "similarity",
+        "params": {},
+        "scope": "clip_block",
+        "type": "matmul",
+      },
+    ],
+    "conns": [
+      {
+        "from": "ic",
+        "to": "ip",
+      },
+      {
+        "from": "ip",
+        "to": "if",
+      },
+      {
+        "from": "if",
+        "to": "ipr",
+      },
+      {
+        "from": "te",
+        "to": "ta",
+      },
+      {
+        "from": "ta",
+        "to": "tpr",
+      },
+      {
+        "from": "ipr",
+        "to": "fn1",
+      },
+      {
+        "from": "tpr",
+        "to": "fn2",
+      },
+      {
+        "from": "fn1",
+        "to": "sim",
+      },
+      {
+        "from": "fn2",
+        "to": "sim",
+      },
+    ],
+  },
+  "conformer-block": {
+    "comps": [
+      {
+        "id": "ln0",
+        "name": "ln_pre",
+        "params": {
+          "normalizedShape": 256,
+        },
+        "scope": "conformer_block",
+        "type": "layerNorm",
+      },
+      {
+        "id": "ff1",
+        "name": "ffn_half_1",
+        "params": {
+          "dModel": 256,
+          "dff": 1024,
+          "dropout": 0.1,
+        },
+        "scope": "conformer_block",
+        "type": "feedForward",
+      },
+      {
+        "id": "a1",
+        "name": "add_ff1",
+        "params": {},
+        "scope": "conformer_block",
+        "type": "add",
+      },
+      {
+        "id": "ln1",
+        "name": "ln_attn",
+        "params": {
+          "normalizedShape": 256,
+        },
+        "scope": "conformer_block",
+        "type": "layerNorm",
+      },
+      {
+        "id": "mha",
+        "name": "rel_mha",
+        "params": {
+          "dropout": 0.1,
+          "embedDim": 256,
+          "numHeads": 4,
+        },
+        "scope": "conformer_block",
+        "type": "multiHeadAttention",
+      },
+      {
+        "id": "a2",
+        "name": "add_attn",
+        "params": {},
+        "scope": "conformer_block",
+        "type": "add",
+      },
+      {
+        "id": "dw",
+        "name": "depthwise_conv1d",
+        "params": {
+          "channels": 256,
+          "kernelSize": 31,
+          "padding": 15,
+        },
+        "scope": "conformer_block",
+        "type": "depthwiseConv1d",
+      },
+      {
+        "id": "a3",
+        "name": "add_conv",
+        "params": {},
+        "scope": "conformer_block",
+        "type": "add",
+      },
+      {
+        "id": "ff2",
+        "name": "ffn_half_2",
+        "params": {
+          "dModel": 256,
+          "dff": 1024,
+          "dropout": 0.1,
+        },
+        "scope": "conformer_block",
+        "type": "feedForward",
+      },
+      {
+        "id": "ln2",
+        "name": "ln_post",
+        "params": {
+          "normalizedShape": 256,
+        },
+        "scope": "conformer_block",
+        "type": "layerNorm",
+      },
+    ],
+    "conns": [
+      {
+        "from": "ln0",
+        "to": "ff1",
+      },
+      {
+        "from": "ff1",
+        "to": "a1",
+      },
+      {
+        "from": "a1",
+        "to": "ln1",
+      },
+      {
+        "from": "ln1",
+        "to": "mha",
+      },
+      {
+        "from": "mha",
+        "to": "a2",
+      },
+      {
+        "from": "a2",
+        "to": "dw",
+      },
+      {
+        "from": "dw",
+        "to": "a3",
+      },
+      {
+        "from": "a3",
+        "to": "ff2",
+      },
+      {
+        "from": "ff2",
+        "to": "ln2",
+      },
+    ],
+  },
+  "contrastive-head": {
+    "comps": [
+      {
+        "id": "l1",
+        "name": "fc_1",
+        "params": {
+          "bias": true,
+          "outFeatures": 2048,
+        },
+        "scope": "contrastive_head",
+        "type": "linear",
+      },
+      {
+        "id": "bn",
+        "name": "bn",
+        "params": {
+          "numFeatures": 2048,
+        },
+        "scope": "contrastive_head",
+        "type": "batchNorm",
+      },
+      {
+        "id": "r1",
+        "name": "relu",
+        "params": {},
+        "scope": "contrastive_head",
+        "type": "relu",
+      },
+      {
+        "id": "l2",
+        "name": "fc_2",
+        "params": {
+          "bias": false,
+          "outFeatures": 128,
+        },
+        "scope": "contrastive_head",
+        "type": "linear",
+      },
+      {
+        "id": "out",
+        "name": "embedding",
+        "params": {},
+        "scope": "contrastive_head",
+        "type": "output",
+      },
+    ],
+    "conns": [
+      {
+        "from": "l1",
+        "to": "bn",
+      },
+      {
+        "from": "bn",
+        "to": "r1",
+      },
+      {
+        "from": "r1",
+        "to": "l2",
+      },
+      {
+        "from": "l2",
+        "to": "out",
+      },
+    ],
+  },
+  "conv-bn-relu": {
+    "comps": [
+      {
+        "id": "conv",
+        "name": "conv",
+        "params": {
+          "inChannels": 64,
+          "kernelSize": 3,
+          "outChannels": 64,
+          "padding": 1,
+        },
+        "scope": "convbnrelu",
+        "type": "conv2d",
+      },
+      {
+        "id": "bn",
+        "name": "bn",
+        "params": {
+          "numFeatures": 64,
+        },
+        "scope": "convbnrelu",
+        "type": "batchNorm",
+      },
+      {
+        "id": "relu",
+        "name": "relu",
+        "params": {},
+        "scope": "convbnrelu",
+        "type": "relu",
+      },
+    ],
+    "conns": [
+      {
+        "from": "conv",
+        "to": "bn",
+      },
+      {
+        "from": "bn",
+        "to": "relu",
+      },
+    ],
+  },
+  "convnext-block": {
+    "comps": [
+      {
+        "id": "dw",
+        "name": "dw_conv7x7",
+        "params": {
+          "inChannels": 96,
+          "kernelSize": 7,
+          "padding": 3,
+        },
+        "scope": "convnext_block",
+        "type": "depthwiseConv2d",
+      },
+      {
+        "id": "ln",
+        "name": "layer_norm",
+        "params": {
+          "normalizedShape": 96,
+        },
+        "scope": "convnext_block",
+        "type": "layerNorm",
+      },
+      {
+        "id": "l1",
+        "name": "expand_linear",
+        "params": {
+          "bias": true,
+          "outFeatures": 384,
+        },
+        "scope": "convnext_block",
+        "type": "linear",
+      },
+      {
+        "id": "gelu",
+        "name": "gelu",
+        "params": {},
+        "scope": "convnext_block",
+        "type": "gelu",
+      },
+      {
+        "id": "l2",
+        "name": "contract_linear",
+        "params": {
+          "bias": true,
+          "outFeatures": 96,
+        },
+        "scope": "convnext_block",
+        "type": "linear",
+      },
+      {
+        "id": "add",
+        "name": "skip",
+        "params": {},
+        "scope": "convnext_block",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "dw",
+        "to": "ln",
+      },
+      {
+        "from": "ln",
+        "to": "l1",
+      },
+      {
+        "from": "l1",
+        "to": "gelu",
+      },
+      {
+        "from": "gelu",
+        "to": "l2",
+      },
+      {
+        "from": "l2",
+        "to": "add",
+      },
+      {
+        "from": "dw",
+        "to": "add",
+      },
+    ],
+  },
+  "cross-attention-block": {
+    "comps": [
+      {
+        "id": "ln",
+        "name": "ln_cross",
+        "params": {
+          "normalizedShape": 512,
+        },
+        "scope": "cross_attention_block",
+        "type": "layerNorm",
+      },
+      {
+        "id": "mha",
+        "name": "cross_attn",
+        "params": {
+          "dropout": 0.1,
+          "embedDim": 512,
+          "numHeads": 8,
+        },
+        "scope": "cross_attention_block",
+        "type": "multiHeadAttention",
+      },
+      {
+        "id": "add",
+        "name": "residual",
+        "params": {},
+        "scope": "cross_attention_block",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "ln",
+        "to": "mha",
+      },
+      {
+        "from": "mha",
+        "to": "add",
+      },
+    ],
+  },
+  "cross-modal-fusion": {
+    "comps": [
+      {
+        "id": "cma",
+        "name": "cross_modal_attn",
+        "params": {
+          "embedDim": 512,
+          "numHeads": 8,
+        },
+        "scope": "cross_modal_fusion",
+        "type": "crossModalAttention",
+      },
+      {
+        "id": "fus",
+        "name": "fusion",
+        "params": {},
+        "scope": "cross_modal_fusion",
+        "type": "fusion",
+      },
+      {
+        "id": "prj",
+        "name": "projection",
+        "params": {
+          "inFeatures": 512,
+          "outFeatures": 512,
+        },
+        "scope": "cross_modal_fusion",
+        "type": "projection",
+      },
+    ],
+    "conns": [
+      {
+        "from": "cma",
+        "to": "fus",
+      },
+      {
+        "from": "fus",
+        "to": "prj",
+      },
+    ],
+  },
+  "decoder-layer": {
+    "comps": [
+      {
+        "id": "ln1",
+        "name": "ln_self",
+        "params": {
+          "normalizedShape": 512,
+        },
+        "scope": "decoder_layer",
+        "type": "layerNorm",
+      },
+      {
+        "id": "sa",
+        "name": "self_attn",
+        "params": {
+          "embedDim": 512,
+          "numHeads": 8,
+        },
+        "scope": "decoder_layer",
+        "type": "causalAttention",
+      },
+      {
+        "id": "a1",
+        "name": "add_1",
+        "params": {},
+        "scope": "decoder_layer",
+        "type": "add",
+      },
+      {
+        "id": "ln2",
+        "name": "ln_cross",
+        "params": {
+          "normalizedShape": 512,
+        },
+        "scope": "decoder_layer",
+        "type": "layerNorm",
+      },
+      {
+        "id": "ca",
+        "name": "cross_attn",
+        "params": {
+          "embedDim": 512,
+          "numHeads": 8,
+        },
+        "scope": "decoder_layer",
+        "type": "crossAttention",
+      },
+      {
+        "id": "a2",
+        "name": "add_2",
+        "params": {},
+        "scope": "decoder_layer",
+        "type": "add",
+      },
+      {
+        "id": "ln3",
+        "name": "ln_ffn",
+        "params": {
+          "normalizedShape": 512,
+        },
+        "scope": "decoder_layer",
+        "type": "layerNorm",
+      },
+      {
+        "id": "ff",
+        "name": "ffn",
+        "params": {
+          "dModel": 512,
+          "dff": 2048,
+        },
+        "scope": "decoder_layer",
+        "type": "feedForward",
+      },
+      {
+        "id": "a3",
+        "name": "add_3",
+        "params": {},
+        "scope": "decoder_layer",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "ln1",
+        "to": "sa",
+      },
+      {
+        "from": "sa",
+        "to": "a1",
+      },
+      {
+        "from": "a1",
+        "to": "ln2",
+      },
+      {
+        "from": "ln2",
+        "to": "ca",
+      },
+      {
+        "from": "ca",
+        "to": "a2",
+      },
+      {
+        "from": "a2",
+        "to": "ln3",
+      },
+      {
+        "from": "ln3",
+        "to": "ff",
+      },
+      {
+        "from": "ff",
+        "to": "a3",
+      },
+    ],
+  },
+  "densenet-block": {
+    "comps": [
+      {
+        "id": "c1",
+        "name": "dense_conv_1",
+        "params": {
+          "kernelSize": 3,
+          "outChannels": 32,
+          "padding": 1,
+        },
+        "scope": "densenet_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "b1",
+        "name": "bn_1",
+        "params": {},
+        "scope": "densenet_block",
+        "type": "batchNorm",
+      },
+      {
+        "id": "r1",
+        "name": "relu_1",
+        "params": {},
+        "scope": "densenet_block",
+        "type": "relu",
+      },
+      {
+        "id": "cat1",
+        "name": "concat_1",
+        "params": {
+          "dim": 1,
+        },
+        "scope": "densenet_block",
+        "type": "concatenate",
+      },
+      {
+        "id": "c2",
+        "name": "dense_conv_2",
+        "params": {
+          "kernelSize": 3,
+          "outChannels": 32,
+          "padding": 1,
+        },
+        "scope": "densenet_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "b2",
+        "name": "bn_2",
+        "params": {},
+        "scope": "densenet_block",
+        "type": "batchNorm",
+      },
+      {
+        "id": "r2",
+        "name": "relu_2",
+        "params": {},
+        "scope": "densenet_block",
+        "type": "relu",
+      },
+      {
+        "id": "cat2",
+        "name": "concat_2",
+        "params": {
+          "dim": 1,
+        },
+        "scope": "densenet_block",
+        "type": "concatenate",
+      },
+    ],
+    "conns": [
+      {
+        "from": "c1",
+        "to": "b1",
+      },
+      {
+        "from": "b1",
+        "to": "r1",
+      },
+      {
+        "from": "r1",
+        "to": "cat1",
+      },
+      {
+        "from": "c1",
+        "to": "cat1",
+      },
+      {
+        "from": "cat1",
+        "to": "c2",
+      },
+      {
+        "from": "c2",
+        "to": "b2",
+      },
+      {
+        "from": "b2",
+        "to": "r2",
+      },
+      {
+        "from": "r2",
+        "to": "cat2",
+      },
+      {
+        "from": "cat1",
+        "to": "cat2",
+      },
+    ],
+  },
+  "depthwise-sep-block": {
+    "comps": [
+      {
+        "id": "dw",
+        "name": "depthwise",
+        "params": {
+          "inChannels": 32,
+          "kernelSize": 3,
+          "padding": 1,
+          "stride": 1,
+        },
+        "scope": "depthwise_sep_block",
+        "type": "depthwiseConv2d",
+      },
+      {
+        "id": "b1",
+        "name": "bn_dw",
+        "params": {
+          "numFeatures": 32,
+        },
+        "scope": "depthwise_sep_block",
+        "type": "batchNorm",
+      },
+      {
+        "id": "r1",
+        "name": "relu_dw",
+        "params": {},
+        "scope": "depthwise_sep_block",
+        "type": "relu",
+      },
+      {
+        "id": "pw",
+        "name": "pointwise",
+        "params": {
+          "inChannels": 32,
+          "kernelSize": 1,
+          "outChannels": 64,
+        },
+        "scope": "depthwise_sep_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "b2",
+        "name": "bn_pw",
+        "params": {
+          "numFeatures": 64,
+        },
+        "scope": "depthwise_sep_block",
+        "type": "batchNorm",
+      },
+      {
+        "id": "r2",
+        "name": "relu_pw",
+        "params": {},
+        "scope": "depthwise_sep_block",
+        "type": "relu",
+      },
+    ],
+    "conns": [
+      {
+        "from": "dw",
+        "to": "b1",
+      },
+      {
+        "from": "b1",
+        "to": "r1",
+      },
+      {
+        "from": "r1",
+        "to": "pw",
+      },
+      {
+        "from": "pw",
+        "to": "b2",
+      },
+      {
+        "from": "b2",
+        "to": "r2",
+      },
+    ],
+  },
+  "diffusion-block": {
+    "comps": [
+      {
+        "id": "t_lin",
+        "name": "time_proj",
+        "params": {
+          "bias": true,
+          "outFeatures": 256,
+        },
+        "scope": "diffusion_block",
+        "type": "linear",
+      },
+      {
+        "id": "t_sil",
+        "name": "time_silu",
+        "params": {},
+        "scope": "diffusion_block",
+        "type": "swish",
+      },
+      {
+        "id": "c1",
+        "name": "conv_1",
+        "params": {
+          "inChannels": 128,
+          "kernelSize": 3,
+          "outChannels": 256,
+          "padding": 1,
+        },
+        "scope": "diffusion_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "gn1",
+        "name": "gn_1",
+        "params": {
+          "numChannels": 256,
+          "numGroups": 32,
+        },
+        "scope": "diffusion_block",
+        "type": "groupNorm",
+      },
+      {
+        "id": "s1",
+        "name": "silu_1",
+        "params": {},
+        "scope": "diffusion_block",
+        "type": "swish",
+      },
+      {
+        "id": "add_t",
+        "name": "add_time",
+        "params": {},
+        "scope": "diffusion_block",
+        "type": "add",
+      },
+      {
+        "id": "c2",
+        "name": "conv_2",
+        "params": {
+          "inChannels": 256,
+          "kernelSize": 3,
+          "outChannels": 256,
+          "padding": 1,
+        },
+        "scope": "diffusion_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "gn2",
+        "name": "gn_2",
+        "params": {
+          "numChannels": 256,
+          "numGroups": 32,
+        },
+        "scope": "diffusion_block",
+        "type": "groupNorm",
+      },
+      {
+        "id": "skip",
+        "name": "skip",
+        "params": {},
+        "scope": "diffusion_block",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "t_lin",
+        "to": "t_sil",
+      },
+      {
+        "from": "t_sil",
+        "to": "add_t",
+      },
+      {
+        "from": "c1",
+        "to": "gn1",
+      },
+      {
+        "from": "gn1",
+        "to": "s1",
+      },
+      {
+        "from": "s1",
+        "to": "add_t",
+      },
+      {
+        "from": "add_t",
+        "to": "c2",
+      },
+      {
+        "from": "c2",
+        "to": "gn2",
+      },
+      {
+        "from": "gn2",
+        "to": "skip",
+      },
+      {
+        "from": "c1",
+        "to": "skip",
+      },
+    ],
+  },
+  "dit-block": {
+    "comps": [
+      {
+        "id": "ada1",
+        "name": "adaLN_1",
+        "params": {
+          "numFeatures": 768,
+        },
+        "scope": "dit_block",
+        "type": "adaIN",
+      },
+      {
+        "id": "sa",
+        "name": "self_attn",
+        "params": {
+          "embedDim": 768,
+          "numHeads": 12,
+        },
+        "scope": "dit_block",
+        "type": "selfAttention",
+      },
+      {
+        "id": "a1",
+        "name": "add_1",
+        "params": {},
+        "scope": "dit_block",
+        "type": "add",
+      },
+      {
+        "id": "ada2",
+        "name": "adaLN_2",
+        "params": {
+          "numFeatures": 768,
+        },
+        "scope": "dit_block",
+        "type": "adaIN",
+      },
+      {
+        "id": "ff",
+        "name": "ffn",
+        "params": {
+          "embedDim": 768,
+          "ffDim": 3072,
+        },
+        "scope": "dit_block",
+        "type": "feedForward",
+      },
+      {
+        "id": "a2",
+        "name": "add_2",
+        "params": {},
+        "scope": "dit_block",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "ada1",
+        "to": "sa",
+      },
+      {
+        "from": "sa",
+        "to": "a1",
+      },
+      {
+        "from": "a1",
+        "to": "ada2",
+      },
+      {
+        "from": "ada2",
+        "to": "ff",
+      },
+      {
+        "from": "ff",
+        "to": "a2",
+      },
+    ],
+  },
+  "dqn-block": {
+    "comps": [
+      {
+        "id": "cv1",
+        "name": "conv1",
+        "params": {
+          "kernelSize": 8,
+          "outChannels": 32,
+          "stride": 4,
+        },
+        "scope": "dqn_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "rl1",
+        "name": "relu_1",
+        "params": {},
+        "scope": "dqn_block",
+        "type": "relu",
+      },
+      {
+        "id": "cv2",
+        "name": "conv2",
+        "params": {
+          "kernelSize": 4,
+          "outChannels": 64,
+          "stride": 2,
+        },
+        "scope": "dqn_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "rl2",
+        "name": "relu_2",
+        "params": {},
+        "scope": "dqn_block",
+        "type": "relu",
+      },
+      {
+        "id": "flt",
+        "name": "flatten",
+        "params": {},
+        "scope": "dqn_block",
+        "type": "flatten",
+      },
+      {
+        "id": "fc",
+        "name": "fc_512",
+        "params": {
+          "bias": true,
+          "outFeatures": 512,
+        },
+        "scope": "dqn_block",
+        "type": "linear",
+      },
+      {
+        "id": "dqn",
+        "name": "q_values",
+        "params": {
+          "actionDim": 18,
+        },
+        "scope": "dqn_block",
+        "type": "dqnHead",
+      },
+    ],
+    "conns": [
+      {
+        "from": "cv1",
+        "to": "rl1",
+      },
+      {
+        "from": "rl1",
+        "to": "cv2",
+      },
+      {
+        "from": "cv2",
+        "to": "rl2",
+      },
+      {
+        "from": "rl2",
+        "to": "flt",
+      },
+      {
+        "from": "flt",
+        "to": "fc",
+      },
+      {
+        "from": "fc",
+        "to": "dqn",
+      },
+    ],
+  },
+  "encoder-decoder": {
+    "comps": [
+      {
+        "id": "pe",
+        "name": "pos_encoding",
+        "params": {
+          "embedDim": 512,
+          "maxLen": 512,
+        },
+        "scope": "encoder_decoder",
+        "type": "positionalEncoding",
+      },
+      {
+        "id": "el1_ln",
+        "name": "enc_ln1",
+        "params": {
+          "normalizedShape": 512,
+        },
+        "scope": "encoder_decoder",
+        "type": "layerNorm",
+      },
+      {
+        "id": "el1_a",
+        "name": "enc_self_attn_1",
+        "params": {
+          "embedDim": 512,
+          "numHeads": 8,
+        },
+        "scope": "encoder_decoder",
+        "type": "multiHeadAttention",
+      },
+      {
+        "id": "el1_r",
+        "name": "enc_add_1",
+        "params": {},
+        "scope": "encoder_decoder",
+        "type": "add",
+      },
+      {
+        "id": "el1_ff",
+        "name": "enc_ffn_1",
+        "params": {
+          "embedDim": 512,
+          "ffDim": 2048,
+        },
+        "scope": "encoder_decoder",
+        "type": "feedForward",
+      },
+      {
+        "id": "el1_r2",
+        "name": "enc_add_2",
+        "params": {},
+        "scope": "encoder_decoder",
+        "type": "add",
+      },
+      {
+        "id": "dl1_ln",
+        "name": "dec_ln1",
+        "params": {
+          "normalizedShape": 512,
+        },
+        "scope": "encoder_decoder",
+        "type": "layerNorm",
+      },
+      {
+        "id": "dl1_ca",
+        "name": "dec_causal_attn",
+        "params": {
+          "embedDim": 512,
+          "numHeads": 8,
+        },
+        "scope": "encoder_decoder",
+        "type": "causalAttention",
+      },
+      {
+        "id": "dl1_r",
+        "name": "dec_add_1",
+        "params": {},
+        "scope": "encoder_decoder",
+        "type": "add",
+      },
+      {
+        "id": "dl1_cx",
+        "name": "dec_cross_attn",
+        "params": {
+          "embedDim": 512,
+          "numHeads": 8,
+        },
+        "scope": "encoder_decoder",
+        "type": "crossAttention",
+      },
+      {
+        "id": "dl1_r2",
+        "name": "dec_add_2",
+        "params": {},
+        "scope": "encoder_decoder",
+        "type": "add",
+      },
+      {
+        "id": "dl1_ff",
+        "name": "dec_ffn_1",
+        "params": {
+          "embedDim": 512,
+          "ffDim": 2048,
+        },
+        "scope": "encoder_decoder",
+        "type": "feedForward",
+      },
+    ],
+    "conns": [
+      {
+        "from": "pe",
+        "to": "el1_ln",
+      },
+      {
+        "from": "el1_ln",
+        "to": "el1_a",
+      },
+      {
+        "from": "el1_a",
+        "to": "el1_r",
+      },
+      {
+        "from": "el1_r",
+        "to": "el1_ff",
+      },
+      {
+        "from": "el1_ff",
+        "to": "el1_r2",
+      },
+      {
+        "from": "dl1_ln",
+        "to": "dl1_ca",
+      },
+      {
+        "from": "dl1_ca",
+        "to": "dl1_r",
+      },
+      {
+        "from": "dl1_r",
+        "to": "dl1_cx",
+      },
+      {
+        "from": "dl1_cx",
+        "to": "dl1_r2",
+      },
+      {
+        "from": "dl1_r2",
+        "to": "dl1_ff",
+      },
+      {
+        "from": "el1_r2",
+        "to": "dl1_cx",
+      },
+    ],
+  },
+  "ffn-block": {
+    "comps": [
+      {
+        "id": "ln",
+        "name": "ln_ffn",
+        "params": {
+          "normalizedShape": 512,
+        },
+        "scope": "ffn_block",
+        "type": "layerNorm",
+      },
+      {
+        "id": "ff",
+        "name": "ffn",
+        "params": {
+          "dModel": 512,
+          "dff": 2048,
+          "dropout": 0.1,
+        },
+        "scope": "ffn_block",
+        "type": "feedForward",
+      },
+      {
+        "id": "add",
+        "name": "residual",
+        "params": {},
+        "scope": "ffn_block",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "ln",
+        "to": "ff",
+      },
+      {
+        "from": "ff",
+        "to": "add",
+      },
+    ],
+  },
+  "flow-block": {
+    "comps": [
+      {
+        "id": "sp",
+        "name": "split_half",
+        "params": {
+          "dim": 1,
+          "splits": 2,
+        },
+        "scope": "normalizing_flow_block",
+        "type": "split",
+      },
+      {
+        "id": "fc1",
+        "name": "mlp_fc1",
+        "params": {
+          "bias": true,
+          "outFeatures": 256,
+        },
+        "scope": "normalizing_flow_block",
+        "type": "linear",
+      },
+      {
+        "id": "r",
+        "name": "mlp_relu",
+        "params": {},
+        "scope": "normalizing_flow_block",
+        "type": "relu",
+      },
+      {
+        "id": "fc2",
+        "name": "scale_shift",
+        "params": {
+          "bias": true,
+          "outFeatures": 128,
+        },
+        "scope": "normalizing_flow_block",
+        "type": "linear",
+      },
+      {
+        "id": "aff",
+        "name": "affine",
+        "params": {},
+        "scope": "normalizing_flow_block",
+        "type": "multiply",
+      },
+      {
+        "id": "cat",
+        "name": "concat_halves",
+        "params": {
+          "dim": 1,
+        },
+        "scope": "normalizing_flow_block",
+        "type": "concatenate",
+      },
+    ],
+    "conns": [
+      {
+        "from": "sp",
+        "to": "fc1",
+      },
+      {
+        "from": "fc1",
+        "to": "r",
+      },
+      {
+        "from": "r",
+        "to": "fc2",
+      },
+      {
+        "from": "sp",
+        "to": "aff",
+      },
+      {
+        "from": "fc2",
+        "to": "aff",
+      },
+      {
+        "from": "sp",
+        "to": "cat",
+      },
+      {
+        "from": "aff",
+        "to": "cat",
+      },
+    ],
+  },
+  "gan-discriminator-block": {
+    "comps": [
+      {
+        "id": "conv",
+        "name": "conv",
+        "params": {
+          "inChannels": 128,
+          "kernelSize": 4,
+          "outChannels": 256,
+          "padding": 1,
+          "stride": 2,
+        },
+        "scope": "gan_discriminator_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "in",
+        "name": "inst_norm",
+        "params": {
+          "numFeatures": 256,
+        },
+        "scope": "gan_discriminator_block",
+        "type": "instanceNorm",
+      },
+      {
+        "id": "lrelu",
+        "name": "leaky_relu",
+        "params": {
+          "negativeSlope": 0.2,
+        },
+        "scope": "gan_discriminator_block",
+        "type": "leakyRelu",
+      },
+    ],
+    "conns": [
+      {
+        "from": "conv",
+        "to": "in",
+      },
+      {
+        "from": "in",
+        "to": "lrelu",
+      },
+    ],
+  },
+  "gan-generator-block": {
+    "comps": [
+      {
+        "id": "up",
+        "name": "conv_transpose",
+        "params": {
+          "inChannels": 256,
+          "kernelSize": 4,
+          "outChannels": 128,
+          "padding": 1,
+          "stride": 2,
+        },
+        "scope": "gan_generator_block",
+        "type": "transposeConv2d",
+      },
+      {
+        "id": "bn",
+        "name": "bn",
+        "params": {
+          "numFeatures": 128,
+        },
+        "scope": "gan_generator_block",
+        "type": "batchNorm",
+      },
+      {
+        "id": "relu",
+        "name": "relu",
+        "params": {},
+        "scope": "gan_generator_block",
+        "type": "relu",
+      },
+    ],
+    "conns": [
+      {
+        "from": "up",
+        "to": "bn",
+      },
+      {
+        "from": "bn",
+        "to": "relu",
+      },
+    ],
+  },
+  "gat-block": {
+    "comps": [
+      {
+        "id": "gat",
+        "name": "graph_attn",
+        "params": {
+          "heads": 4,
+          "inChannels": 64,
+          "outChannels": 128,
+        },
+        "scope": "gat_block",
+        "type": "graphAttention",
+      },
+      {
+        "id": "bn",
+        "name": "bn",
+        "params": {
+          "numFeatures": 128,
+        },
+        "scope": "gat_block",
+        "type": "batchNorm",
+      },
+      {
+        "id": "relu",
+        "name": "relu",
+        "params": {},
+        "scope": "gat_block",
+        "type": "relu",
+      },
+      {
+        "id": "drop",
+        "name": "dropout",
+        "params": {
+          "p": 0.2,
+        },
+        "scope": "gat_block",
+        "type": "dropout",
+      },
+    ],
+    "conns": [
+      {
+        "from": "gat",
+        "to": "bn",
+      },
+      {
+        "from": "bn",
+        "to": "relu",
+      },
+      {
+        "from": "relu",
+        "to": "drop",
+      },
+    ],
+  },
+  "gcn-block": {
+    "comps": [
+      {
+        "id": "gcn",
+        "name": "graph_conv",
+        "params": {
+          "inChannels": 64,
+          "outChannels": 128,
+        },
+        "scope": "gcn_block",
+        "type": "graphConv",
+      },
+      {
+        "id": "bn",
+        "name": "bn",
+        "params": {
+          "numFeatures": 128,
+        },
+        "scope": "gcn_block",
+        "type": "batchNorm",
+      },
+      {
+        "id": "relu",
+        "name": "relu",
+        "params": {},
+        "scope": "gcn_block",
+        "type": "relu",
+      },
+      {
+        "id": "drop",
+        "name": "dropout",
+        "params": {
+          "p": 0.2,
+        },
+        "scope": "gcn_block",
+        "type": "dropout",
+      },
+    ],
+    "conns": [
+      {
+        "from": "gcn",
+        "to": "bn",
+      },
+      {
+        "from": "bn",
+        "to": "relu",
+      },
+      {
+        "from": "relu",
+        "to": "drop",
+      },
+    ],
+  },
+  "gin-block": {
+    "comps": [
+      {
+        "id": "gin",
+        "name": "gin_aggregate",
+        "params": {
+          "outFeatures": 128,
+        },
+        "scope": "gin_block",
+        "type": "gin",
+      },
+      {
+        "id": "fc",
+        "name": "mlp_fc",
+        "params": {
+          "bias": true,
+          "outFeatures": 128,
+        },
+        "scope": "gin_block",
+        "type": "linear",
+      },
+      {
+        "id": "bn",
+        "name": "batch_norm",
+        "params": {
+          "numFeatures": 128,
+        },
+        "scope": "gin_block",
+        "type": "batchNorm",
+      },
+      {
+        "id": "r",
+        "name": "relu",
+        "params": {},
+        "scope": "gin_block",
+        "type": "relu",
+      },
+      {
+        "id": "do",
+        "name": "dropout",
+        "params": {
+          "p": 0.2,
+        },
+        "scope": "gin_block",
+        "type": "dropout",
+      },
+    ],
+    "conns": [
+      {
+        "from": "gin",
+        "to": "fc",
+      },
+      {
+        "from": "fc",
+        "to": "bn",
+      },
+      {
+        "from": "bn",
+        "to": "r",
+      },
+      {
+        "from": "r",
+        "to": "do",
+      },
+    ],
+  },
+  "gqa-block": {
+    "comps": [
+      {
+        "id": "ln",
+        "name": "ln_gqa",
+        "params": {
+          "normalizedShape": 4096,
+        },
+        "scope": "gqa_block",
+        "type": "layerNorm",
+      },
+      {
+        "id": "gqa",
+        "name": "gqa",
+        "params": {
+          "dropout": 0,
+          "embedDim": 4096,
+          "numHeads": 32,
+        },
+        "scope": "gqa_block",
+        "type": "multiHeadAttention",
+      },
+      {
+        "id": "add",
+        "name": "residual",
+        "params": {},
+        "scope": "gqa_block",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "ln",
+        "to": "gqa",
+      },
+      {
+        "from": "gqa",
+        "to": "add",
+      },
+    ],
+  },
+  "graph-readout": {
+    "comps": [
+      {
+        "id": "gcn",
+        "name": "graph_conv",
+        "params": {
+          "outFeatures": 128,
+        },
+        "scope": "graph_readout",
+        "type": "graphConv",
+      },
+      {
+        "id": "relu",
+        "name": "relu",
+        "params": {},
+        "scope": "graph_readout",
+        "type": "relu",
+      },
+      {
+        "id": "pool",
+        "name": "global_pool",
+        "params": {
+          "dim": 0,
+          "keepdim": false,
+        },
+        "scope": "graph_readout",
+        "type": "mean",
+      },
+      {
+        "id": "lin",
+        "name": "classifier",
+        "params": {
+          "bias": true,
+          "outFeatures": 10,
+        },
+        "scope": "graph_readout",
+        "type": "linear",
+      },
+      {
+        "id": "out",
+        "name": "output",
+        "params": {},
+        "scope": "graph_readout",
+        "type": "output",
+      },
+    ],
+    "conns": [
+      {
+        "from": "gcn",
+        "to": "relu",
+      },
+      {
+        "from": "relu",
+        "to": "pool",
+      },
+      {
+        "from": "pool",
+        "to": "lin",
+      },
+      {
+        "from": "lin",
+        "to": "out",
+      },
+    ],
+  },
+  "graph-transformer-block": {
+    "comps": [
+      {
+        "id": "pe",
+        "name": "laplacian_pe",
+        "params": {
+          "embedDim": 256,
+          "maxLen": 256,
+        },
+        "scope": "graph_transformer_block",
+        "type": "positionalEncoding",
+      },
+      {
+        "id": "ln1",
+        "name": "ln_1",
+        "params": {
+          "normalizedShape": 256,
+        },
+        "scope": "graph_transformer_block",
+        "type": "layerNorm",
+      },
+      {
+        "id": "sa",
+        "name": "global_attn",
+        "params": {
+          "embedDim": 256,
+          "numHeads": 8,
+        },
+        "scope": "graph_transformer_block",
+        "type": "multiHeadAttention",
+      },
+      {
+        "id": "a1",
+        "name": "add_1",
+        "params": {},
+        "scope": "graph_transformer_block",
+        "type": "add",
+      },
+      {
+        "id": "ln2",
+        "name": "ln_2",
+        "params": {
+          "normalizedShape": 256,
+        },
+        "scope": "graph_transformer_block",
+        "type": "layerNorm",
+      },
+      {
+        "id": "ff",
+        "name": "ffn",
+        "params": {
+          "embedDim": 256,
+          "ffDim": 1024,
+        },
+        "scope": "graph_transformer_block",
+        "type": "feedForward",
+      },
+    ],
+    "conns": [
+      {
+        "from": "pe",
+        "to": "ln1",
+      },
+      {
+        "from": "ln1",
+        "to": "sa",
+      },
+      {
+        "from": "sa",
+        "to": "a1",
+      },
+      {
+        "from": "a1",
+        "to": "ln2",
+      },
+      {
+        "from": "ln2",
+        "to": "ff",
+      },
+    ],
+  },
+  "graphsage-block": {
+    "comps": [
+      {
+        "id": "sage",
+        "name": "sage_aggregate",
+        "params": {
+          "aggregator": "mean",
+          "outFeatures": 128,
+        },
+        "scope": "graphsage_block",
+        "type": "graphSAGE",
+      },
+      {
+        "id": "bn",
+        "name": "batch_norm",
+        "params": {
+          "numFeatures": 128,
+        },
+        "scope": "graphsage_block",
+        "type": "batchNorm",
+      },
+      {
+        "id": "r",
+        "name": "relu",
+        "params": {},
+        "scope": "graphsage_block",
+        "type": "relu",
+      },
+      {
+        "id": "do",
+        "name": "dropout",
+        "params": {
+          "p": 0.2,
+        },
+        "scope": "graphsage_block",
+        "type": "dropout",
+      },
+    ],
+    "conns": [
+      {
+        "from": "sage",
+        "to": "bn",
+      },
+      {
+        "from": "bn",
+        "to": "r",
+      },
+      {
+        "from": "r",
+        "to": "do",
+      },
+    ],
+  },
+  "gru-encoder": {
+    "comps": [
+      {
+        "id": "emb",
+        "name": "embedding",
+        "params": {
+          "embeddingDim": 256,
+          "numEmbeddings": 10000,
+        },
+        "scope": "gru_encoder",
+        "type": "embedding",
+      },
+      {
+        "id": "gru",
+        "name": "gru",
+        "params": {
+          "bidirectional": false,
+          "dropout": 0.1,
+          "hiddenSize": 512,
+          "inputSize": 256,
+          "numLayers": 2,
+        },
+        "scope": "gru_encoder",
+        "type": "gru",
+      },
+      {
+        "id": "lin",
+        "name": "projection",
+        "params": {
+          "bias": true,
+          "outFeatures": 256,
+        },
+        "scope": "gru_encoder",
+        "type": "linear",
+      },
+    ],
+    "conns": [
+      {
+        "from": "emb",
+        "to": "gru",
+      },
+      {
+        "from": "gru",
+        "to": "lin",
+      },
+    ],
+  },
+  "inception-module": {
+    "comps": [
+      {
+        "id": "p1",
+        "name": "conv_1x1",
+        "params": {
+          "inChannels": 256,
+          "kernelSize": 1,
+          "outChannels": 64,
+        },
+        "scope": "inception_module",
+        "type": "conv2d",
+      },
+      {
+        "id": "p2a",
+        "name": "conv_1x1_3",
+        "params": {
+          "inChannels": 256,
+          "kernelSize": 1,
+          "outChannels": 96,
+        },
+        "scope": "inception_module",
+        "type": "conv2d",
+      },
+      {
+        "id": "p2b",
+        "name": "conv_3x3",
+        "params": {
+          "inChannels": 96,
+          "kernelSize": 3,
+          "outChannels": 128,
+          "padding": 1,
+        },
+        "scope": "inception_module",
+        "type": "conv2d",
+      },
+      {
+        "id": "p3a",
+        "name": "conv_1x1_5",
+        "params": {
+          "inChannels": 256,
+          "kernelSize": 1,
+          "outChannels": 16,
+        },
+        "scope": "inception_module",
+        "type": "conv2d",
+      },
+      {
+        "id": "p3b",
+        "name": "conv_5x5",
+        "params": {
+          "inChannels": 16,
+          "kernelSize": 5,
+          "outChannels": 32,
+          "padding": 2,
+        },
+        "scope": "inception_module",
+        "type": "conv2d",
+      },
+      {
+        "id": "p4a",
+        "name": "maxpool",
+        "params": {
+          "kernelSize": 3,
+          "padding": 1,
+          "stride": 1,
+        },
+        "scope": "inception_module",
+        "type": "maxpool2d",
+      },
+      {
+        "id": "p4b",
+        "name": "conv_1x1_pool",
+        "params": {
+          "inChannels": 256,
+          "kernelSize": 1,
+          "outChannels": 32,
+        },
+        "scope": "inception_module",
+        "type": "conv2d",
+      },
+      {
+        "id": "cat",
+        "name": "concat",
+        "params": {
+          "dim": 1,
+        },
+        "scope": "inception_module",
+        "type": "concatenate",
+      },
+    ],
+    "conns": [
+      {
+        "from": "p2a",
+        "to": "p2b",
+      },
+      {
+        "from": "p3a",
+        "to": "p3b",
+      },
+      {
+        "from": "p4a",
+        "to": "p4b",
+      },
+      {
+        "from": "p1",
+        "to": "cat",
+      },
+      {
+        "from": "p2b",
+        "to": "cat",
+      },
+      {
+        "from": "p3b",
+        "to": "cat",
+      },
+      {
+        "from": "p4b",
+        "to": "cat",
+      },
+    ],
+  },
+  "itransformer-block": {
+    "comps": [
+      {
+        "id": "inp",
+        "name": "input",
+        "params": {
+          "shape": [
+            7,
+            96,
+          ],
+        },
+        "scope": "itransformer_block",
+        "type": "input",
+      },
+      {
+        "id": "emb",
+        "name": "variate_embed",
+        "params": {
+          "bias": true,
+          "outFeatures": 512,
+        },
+        "scope": "itransformer_block",
+        "type": "linear",
+      },
+      {
+        "id": "mha",
+        "name": "variate_attn",
+        "params": {
+          "dropout": 0.1,
+          "embedDim": 512,
+          "numHeads": 8,
+        },
+        "scope": "itransformer_block",
+        "type": "multiHeadAttention",
+      },
+      {
+        "id": "ln",
+        "name": "norm",
+        "params": {
+          "normalizedShape": 512,
+        },
+        "scope": "itransformer_block",
+        "type": "layerNorm",
+      },
+      {
+        "id": "ff",
+        "name": "ffn",
+        "params": {
+          "dModel": 512,
+          "dff": 2048,
+          "dropout": 0.1,
+        },
+        "scope": "itransformer_block",
+        "type": "feedForward",
+      },
+    ],
+    "conns": [
+      {
+        "from": "inp",
+        "to": "emb",
+      },
+      {
+        "from": "emb",
+        "to": "mha",
+      },
+      {
+        "from": "mha",
+        "to": "ln",
+      },
+      {
+        "from": "ln",
+        "to": "ff",
+      },
+    ],
+  },
+  "linear-regression": {
+    "comps": [
+      {
+        "id": "inp",
+        "name": "input",
+        "params": {
+          "shape": [
+            1,
+          ],
+        },
+        "scope": "linear_regression",
+        "type": "input",
+      },
+      {
+        "id": "lin",
+        "name": "linear",
+        "params": {
+          "bias": true,
+          "outFeatures": 1,
+        },
+        "scope": "linear_regression",
+        "type": "linear",
+      },
+      {
+        "id": "out",
+        "name": "output",
+        "params": {},
+        "scope": "linear_regression",
+        "type": "output",
+      },
+    ],
+    "conns": [
+      {
+        "from": "inp",
+        "to": "lin",
+      },
+      {
+        "from": "lin",
+        "to": "out",
+      },
+    ],
+  },
+  "logistic-regression": {
+    "comps": [
+      {
+        "id": "inp",
+        "name": "input",
+        "params": {
+          "shape": [
+            10,
+          ],
+        },
+        "scope": "logistic_regression",
+        "type": "input",
+      },
+      {
+        "id": "lin",
+        "name": "linear",
+        "params": {
+          "bias": true,
+          "outFeatures": 1,
+        },
+        "scope": "logistic_regression",
+        "type": "linear",
+      },
+      {
+        "id": "sig",
+        "name": "sigmoid",
+        "params": {},
+        "scope": "logistic_regression",
+        "type": "sigmoid",
+      },
+      {
+        "id": "out",
+        "name": "output",
+        "params": {},
+        "scope": "logistic_regression",
+        "type": "output",
+      },
+    ],
+    "conns": [
+      {
+        "from": "inp",
+        "to": "lin",
+      },
+      {
+        "from": "lin",
+        "to": "sig",
+      },
+      {
+        "from": "sig",
+        "to": "out",
+      },
+    ],
+  },
+  "lora-block": {
+    "comps": [
+      {
+        "id": "down",
+        "name": "lora_A",
+        "params": {
+          "bias": false,
+          "outFeatures": 8,
+        },
+        "scope": "lora_adapter",
+        "type": "linear",
+      },
+      {
+        "id": "up",
+        "name": "lora_B",
+        "params": {
+          "bias": false,
+          "outFeatures": 768,
+        },
+        "scope": "lora_adapter",
+        "type": "linear",
+      },
+      {
+        "id": "add",
+        "name": "lora_add",
+        "params": {},
+        "scope": "lora_adapter",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "down",
+        "to": "up",
+      },
+      {
+        "from": "up",
+        "to": "add",
+      },
+    ],
+  },
+  "lstm-encoder": {
+    "comps": [
+      {
+        "id": "emb",
+        "name": "embedding",
+        "params": {
+          "embeddingDim": 256,
+          "numEmbeddings": 10000,
+        },
+        "scope": "lstm_encoder",
+        "type": "embedding",
+      },
+      {
+        "id": "lstm",
+        "name": "lstm",
+        "params": {
+          "bidirectional": false,
+          "dropout": 0.1,
+          "hiddenSize": 512,
+          "inputSize": 256,
+          "numLayers": 2,
+        },
+        "scope": "lstm_encoder",
+        "type": "lstm",
+      },
+      {
+        "id": "lin",
+        "name": "projection",
+        "params": {
+          "bias": true,
+          "outFeatures": 256,
+        },
+        "scope": "lstm_encoder",
+        "type": "linear",
+      },
+    ],
+    "conns": [
+      {
+        "from": "emb",
+        "to": "lstm",
+      },
+      {
+        "from": "lstm",
+        "to": "lin",
+      },
+    ],
+  },
+  "mamba-block": {
+    "comps": [
+      {
+        "id": "rms",
+        "name": "rms_norm",
+        "params": {
+          "normalizedShape": 512,
+        },
+        "scope": "mamba_block",
+        "type": "rmsNorm",
+      },
+      {
+        "id": "l1",
+        "name": "in_proj",
+        "params": {
+          "bias": false,
+          "outFeatures": 1024,
+        },
+        "scope": "mamba_block",
+        "type": "linear",
+      },
+      {
+        "id": "dw",
+        "name": "ssm_conv",
+        "params": {
+          "kernelSize": 4,
+          "outChannels": 1024,
+          "padding": 3,
+        },
+        "scope": "mamba_block",
+        "type": "conv1d",
+      },
+      {
+        "id": "sil",
+        "name": "silu",
+        "params": {},
+        "scope": "mamba_block",
+        "type": "swish",
+      },
+      {
+        "id": "add",
+        "name": "residual",
+        "params": {},
+        "scope": "mamba_block",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "rms",
+        "to": "l1",
+      },
+      {
+        "from": "l1",
+        "to": "dw",
+      },
+      {
+        "from": "dw",
+        "to": "sil",
+      },
+      {
+        "from": "sil",
+        "to": "add",
+      },
+      {
+        "from": "rms",
+        "to": "add",
+      },
+    ],
+  },
+  "mbconv-block": {
+    "comps": [
+      {
+        "id": "e",
+        "name": "expand_1x1",
+        "params": {
+          "inChannels": 32,
+          "kernelSize": 1,
+          "outChannels": 192,
+        },
+        "scope": "mbconv_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "b1",
+        "name": "bn_expand",
+        "params": {
+          "numFeatures": 192,
+        },
+        "scope": "mbconv_block",
+        "type": "batchNorm",
+      },
+      {
+        "id": "r1",
+        "name": "relu6_1",
+        "params": {},
+        "scope": "mbconv_block",
+        "type": "relu",
+      },
+      {
+        "id": "dw",
+        "name": "depthwise",
+        "params": {
+          "inChannels": 192,
+          "kernelSize": 3,
+          "padding": 1,
+          "stride": 1,
+        },
+        "scope": "mbconv_block",
+        "type": "depthwiseConv2d",
+      },
+      {
+        "id": "b2",
+        "name": "bn_dw",
+        "params": {
+          "numFeatures": 192,
+        },
+        "scope": "mbconv_block",
+        "type": "batchNorm",
+      },
+      {
+        "id": "r2",
+        "name": "relu6_2",
+        "params": {},
+        "scope": "mbconv_block",
+        "type": "relu",
+      },
+      {
+        "id": "p",
+        "name": "project_1x1",
+        "params": {
+          "inChannels": 192,
+          "kernelSize": 1,
+          "outChannels": 32,
+        },
+        "scope": "mbconv_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "b3",
+        "name": "bn_proj",
+        "params": {
+          "numFeatures": 32,
+        },
+        "scope": "mbconv_block",
+        "type": "batchNorm",
+      },
+      {
+        "id": "add",
+        "name": "skip",
+        "params": {},
+        "scope": "mbconv_block",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "e",
+        "to": "b1",
+      },
+      {
+        "from": "b1",
+        "to": "r1",
+      },
+      {
+        "from": "r1",
+        "to": "dw",
+      },
+      {
+        "from": "dw",
+        "to": "b2",
+      },
+      {
+        "from": "b2",
+        "to": "r2",
+      },
+      {
+        "from": "r2",
+        "to": "p",
+      },
+      {
+        "from": "p",
+        "to": "b3",
+      },
+      {
+        "from": "b3",
+        "to": "add",
+      },
+      {
+        "from": "e",
+        "to": "add",
+      },
+    ],
+  },
+  "mlp": {
+    "comps": [
+      {
+        "id": "inp",
+        "name": "input",
+        "params": {
+          "shape": [
+            128,
+          ],
+        },
+        "scope": "mlp_3_layer",
+        "type": "input",
+      },
+      {
+        "id": "l1",
+        "name": "linear_1",
+        "params": {
+          "bias": true,
+          "outFeatures": 256,
+        },
+        "scope": "mlp_3_layer",
+        "type": "linear",
+      },
+      {
+        "id": "r1",
+        "name": "relu_1",
+        "params": {},
+        "scope": "mlp_3_layer",
+        "type": "relu",
+      },
+      {
+        "id": "d1",
+        "name": "dropout",
+        "params": {
+          "p": 0.3,
+        },
+        "scope": "mlp_3_layer",
+        "type": "dropout",
+      },
+      {
+        "id": "l2",
+        "name": "linear_2",
+        "params": {
+          "bias": true,
+          "outFeatures": 128,
+        },
+        "scope": "mlp_3_layer",
+        "type": "linear",
+      },
+      {
+        "id": "r2",
+        "name": "relu_2",
+        "params": {},
+        "scope": "mlp_3_layer",
+        "type": "relu",
+      },
+      {
+        "id": "l3",
+        "name": "linear_3",
+        "params": {
+          "bias": true,
+          "outFeatures": 10,
+        },
+        "scope": "mlp_3_layer",
+        "type": "linear",
+      },
+      {
+        "id": "out",
+        "name": "output",
+        "params": {},
+        "scope": "mlp_3_layer",
+        "type": "output",
+      },
+    ],
+    "conns": [
+      {
+        "from": "inp",
+        "to": "l1",
+      },
+      {
+        "from": "l1",
+        "to": "r1",
+      },
+      {
+        "from": "r1",
+        "to": "d1",
+      },
+      {
+        "from": "d1",
+        "to": "l2",
+      },
+      {
+        "from": "l2",
+        "to": "r2",
+      },
+      {
+        "from": "r2",
+        "to": "l3",
+      },
+      {
+        "from": "l3",
+        "to": "out",
+      },
+    ],
+  },
+  "moe-block": {
+    "comps": [
+      {
+        "id": "ln",
+        "name": "ln_moe",
+        "params": {
+          "normalizedShape": 512,
+        },
+        "scope": "moe_block",
+        "type": "layerNorm",
+      },
+      {
+        "id": "rtr",
+        "name": "router",
+        "params": {
+          "bias": false,
+          "outFeatures": 8,
+        },
+        "scope": "moe_block",
+        "type": "linear",
+      },
+      {
+        "id": "gate",
+        "name": "top_k_gate",
+        "params": {
+          "dim": 1,
+        },
+        "scope": "moe_block",
+        "type": "softmax",
+      },
+      {
+        "id": "e1",
+        "name": "expert_1",
+        "params": {
+          "dModel": 512,
+          "dff": 2048,
+          "dropout": 0,
+        },
+        "scope": "moe_block",
+        "type": "feedForward",
+      },
+      {
+        "id": "e2",
+        "name": "expert_2",
+        "params": {
+          "dModel": 512,
+          "dff": 2048,
+          "dropout": 0,
+        },
+        "scope": "moe_block",
+        "type": "feedForward",
+      },
+      {
+        "id": "mix",
+        "name": "weighted_sum",
+        "params": {},
+        "scope": "moe_block",
+        "type": "add",
+      },
+      {
+        "id": "add",
+        "name": "residual",
+        "params": {},
+        "scope": "moe_block",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "ln",
+        "to": "rtr",
+      },
+      {
+        "from": "rtr",
+        "to": "gate",
+      },
+      {
+        "from": "gate",
+        "to": "e1",
+      },
+      {
+        "from": "gate",
+        "to": "e2",
+      },
+      {
+        "from": "e1",
+        "to": "mix",
+      },
+      {
+        "from": "e2",
+        "to": "mix",
+      },
+      {
+        "from": "mix",
+        "to": "add",
+      },
+    ],
+  },
+  "patchtst-block": {
+    "comps": [
+      {
+        "id": "inp",
+        "name": "input",
+        "params": {
+          "shape": [
+            7,
+            512,
+          ],
+        },
+        "scope": "patchtst_encoder",
+        "type": "input",
+      },
+      {
+        "id": "rin",
+        "name": "revin",
+        "params": {
+          "affine": true,
+          "eps": 0.00001,
+          "numFeatures": 7,
+        },
+        "scope": "patchtst_encoder",
+        "type": "revIN",
+      },
+      {
+        "id": "pe",
+        "name": "patch_embed",
+        "params": {
+          "embedDim": 128,
+          "patchSize": 16,
+        },
+        "scope": "patchtst_encoder",
+        "type": "patchEmbed",
+      },
+      {
+        "id": "tb1",
+        "name": "encoder_1",
+        "params": {
+          "embedDim": 128,
+          "ffDim": 256,
+          "numHeads": 8,
+        },
+        "scope": "patchtst_encoder",
+        "type": "transformerBlock",
+      },
+      {
+        "id": "tb2",
+        "name": "encoder_2",
+        "params": {
+          "embedDim": 128,
+          "ffDim": 256,
+          "numHeads": 8,
+        },
+        "scope": "patchtst_encoder",
+        "type": "transformerBlock",
+      },
+      {
+        "id": "ln",
+        "name": "norm",
+        "params": {
+          "normalizedShape": 128,
+        },
+        "scope": "patchtst_encoder",
+        "type": "layerNorm",
+      },
+      {
+        "id": "head",
+        "name": "forecast_head",
+        "params": {
+          "bias": true,
+          "outFeatures": 96,
+        },
+        "scope": "patchtst_encoder",
+        "type": "linear",
+      },
+      {
+        "id": "out",
+        "name": "output",
+        "params": {},
+        "scope": "patchtst_encoder",
+        "type": "output",
+      },
+    ],
+    "conns": [
+      {
+        "from": "inp",
+        "to": "rin",
+      },
+      {
+        "from": "rin",
+        "to": "pe",
+      },
+      {
+        "from": "pe",
+        "to": "tb1",
+      },
+      {
+        "from": "tb1",
+        "to": "tb2",
+      },
+      {
+        "from": "tb2",
+        "to": "ln",
+      },
+      {
+        "from": "ln",
+        "to": "head",
+      },
+      {
+        "from": "head",
+        "to": "out",
+      },
+    ],
+  },
+  "perceiver-block": {
+    "comps": [
+      {
+        "id": "lat",
+        "name": "latent_array",
+        "params": {
+          "embeddingDim": 512,
+          "numEmbeddings": 256,
+        },
+        "scope": "perceiver_block",
+        "type": "embedding",
+      },
+      {
+        "id": "ca",
+        "name": "cross_attn",
+        "params": {
+          "embedDim": 512,
+          "numHeads": 8,
+        },
+        "scope": "perceiver_block",
+        "type": "crossAttention",
+      },
+      {
+        "id": "a1",
+        "name": "add_1",
+        "params": {},
+        "scope": "perceiver_block",
+        "type": "add",
+      },
+      {
+        "id": "sa",
+        "name": "self_attn",
+        "params": {
+          "embedDim": 512,
+          "numHeads": 8,
+        },
+        "scope": "perceiver_block",
+        "type": "multiHeadAttention",
+      },
+      {
+        "id": "a2",
+        "name": "add_2",
+        "params": {},
+        "scope": "perceiver_block",
+        "type": "add",
+      },
+      {
+        "id": "ff",
+        "name": "ffn",
+        "params": {
+          "embedDim": 512,
+          "ffDim": 2048,
+        },
+        "scope": "perceiver_block",
+        "type": "feedForward",
+      },
+    ],
+    "conns": [
+      {
+        "from": "lat",
+        "to": "ca",
+      },
+      {
+        "from": "ca",
+        "to": "a1",
+      },
+      {
+        "from": "a1",
+        "to": "sa",
+      },
+      {
+        "from": "sa",
+        "to": "a2",
+      },
+      {
+        "from": "a2",
+        "to": "ff",
+      },
+    ],
+  },
+  "pointnet-sa-block": {
+    "comps": [
+      {
+        "id": "inp",
+        "name": "points",
+        "params": {
+          "shape": [
+            1024,
+            3,
+          ],
+        },
+        "scope": "pointnet_sa_block",
+        "type": "input",
+      },
+      {
+        "id": "sa",
+        "name": "set_abstraction",
+        "params": {
+          "mlp": [
+            64,
+            64,
+            128,
+          ],
+          "numPoints": 512,
+          "numSamples": 32,
+          "radius": 0.2,
+        },
+        "scope": "pointnet_sa_block",
+        "type": "setAbstraction",
+      },
+      {
+        "id": "l1",
+        "name": "shared_mlp_1",
+        "params": {
+          "bias": true,
+          "outFeatures": 128,
+        },
+        "scope": "pointnet_sa_block",
+        "type": "linear",
+      },
+      {
+        "id": "r1",
+        "name": "relu",
+        "params": {},
+        "scope": "pointnet_sa_block",
+        "type": "relu",
+      },
+      {
+        "id": "l2",
+        "name": "shared_mlp_2",
+        "params": {
+          "bias": true,
+          "outFeatures": 256,
+        },
+        "scope": "pointnet_sa_block",
+        "type": "linear",
+      },
+    ],
+    "conns": [
+      {
+        "from": "inp",
+        "to": "sa",
+      },
+      {
+        "from": "sa",
+        "to": "l1",
+      },
+      {
+        "from": "l1",
+        "to": "r1",
+      },
+      {
+        "from": "r1",
+        "to": "l2",
+      },
+    ],
+  },
+  "ppo-block": {
+    "comps": [
+      {
+        "id": "enc1",
+        "name": "shared_fc1",
+        "params": {
+          "bias": true,
+          "outFeatures": 256,
+        },
+        "scope": "ppo_block",
+        "type": "linear",
+      },
+      {
+        "id": "enc2",
+        "name": "shared_tanh",
+        "params": {},
+        "scope": "ppo_block",
+        "type": "tanh",
+      },
+      {
+        "id": "enc3",
+        "name": "shared_fc2",
+        "params": {
+          "bias": true,
+          "outFeatures": 256,
+        },
+        "scope": "ppo_block",
+        "type": "linear",
+      },
+      {
+        "id": "act",
+        "name": "policy_head",
+        "params": {
+          "actionDim": 6,
+        },
+        "scope": "ppo_block",
+        "type": "actorHead",
+      },
+      {
+        "id": "cri",
+        "name": "value_head",
+        "params": {
+          "valueDim": 1,
+        },
+        "scope": "ppo_block",
+        "type": "criticHead",
+      },
+      {
+        "id": "po",
+        "name": "clipped_policy",
+        "params": {},
+        "scope": "ppo_block",
+        "type": "softmax",
+      },
+      {
+        "id": "vo",
+        "name": "value_out",
+        "params": {
+          "bias": true,
+          "outFeatures": 1,
+        },
+        "scope": "ppo_block",
+        "type": "linear",
+      },
+    ],
+    "conns": [
+      {
+        "from": "enc1",
+        "to": "enc2",
+      },
+      {
+        "from": "enc2",
+        "to": "enc3",
+      },
+      {
+        "from": "enc3",
+        "to": "act",
+      },
+      {
+        "from": "enc3",
+        "to": "cri",
+      },
+      {
+        "from": "act",
+        "to": "po",
+      },
+      {
+        "from": "cri",
+        "to": "vo",
+      },
+    ],
+  },
+  "q-former-block": {
+    "comps": [
+      {
+        "id": "q",
+        "name": "query_tokens",
+        "params": {
+          "embeddingDim": 768,
+          "numEmbeddings": 32,
+        },
+        "scope": "q_former_block",
+        "type": "embedding",
+      },
+      {
+        "id": "ca",
+        "name": "image_attn",
+        "params": {
+          "embedDim": 768,
+          "numHeads": 12,
+        },
+        "scope": "q_former_block",
+        "type": "crossAttention",
+      },
+      {
+        "id": "a1",
+        "name": "add_1",
+        "params": {},
+        "scope": "q_former_block",
+        "type": "add",
+      },
+      {
+        "id": "sa",
+        "name": "query_self_attn",
+        "params": {
+          "embedDim": 768,
+          "numHeads": 12,
+        },
+        "scope": "q_former_block",
+        "type": "multiHeadAttention",
+      },
+      {
+        "id": "ff",
+        "name": "ffn",
+        "params": {
+          "embedDim": 768,
+          "ffDim": 3072,
+        },
+        "scope": "q_former_block",
+        "type": "feedForward",
+      },
+    ],
+    "conns": [
+      {
+        "from": "q",
+        "to": "ca",
+      },
+      {
+        "from": "ca",
+        "to": "a1",
+      },
+      {
+        "from": "a1",
+        "to": "sa",
+      },
+      {
+        "from": "sa",
+        "to": "ff",
+      },
+    ],
+  },
+  "res2net-block": {
+    "comps": [
+      {
+        "id": "pre",
+        "name": "pre_1x1",
+        "params": {
+          "kernelSize": 1,
+          "outChannels": 256,
+        },
+        "scope": "res2net_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "sp",
+        "name": "split_4",
+        "params": {
+          "dim": 1,
+          "splits": 4,
+        },
+        "scope": "res2net_block",
+        "type": "split",
+      },
+      {
+        "id": "b2",
+        "name": "conv_3x3_2",
+        "params": {
+          "kernelSize": 3,
+          "outChannels": 64,
+          "padding": 1,
+        },
+        "scope": "res2net_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "b3",
+        "name": "conv_3x3_3",
+        "params": {
+          "kernelSize": 3,
+          "outChannels": 64,
+          "padding": 1,
+        },
+        "scope": "res2net_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "b4",
+        "name": "conv_3x3_4",
+        "params": {
+          "kernelSize": 3,
+          "outChannels": 64,
+          "padding": 1,
+        },
+        "scope": "res2net_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "cat",
+        "name": "concat",
+        "params": {
+          "dim": 1,
+        },
+        "scope": "res2net_block",
+        "type": "concatenate",
+      },
+      {
+        "id": "post",
+        "name": "post_1x1",
+        "params": {
+          "kernelSize": 1,
+          "outChannels": 256,
+        },
+        "scope": "res2net_block",
+        "type": "conv2d",
+      },
+    ],
+    "conns": [
+      {
+        "from": "pre",
+        "to": "sp",
+      },
+      {
+        "from": "sp",
+        "to": "b2",
+      },
+      {
+        "from": "sp",
+        "to": "b3",
+      },
+      {
+        "from": "sp",
+        "to": "b4",
+      },
+      {
+        "from": "sp",
+        "to": "cat",
+      },
+      {
+        "from": "b2",
+        "to": "cat",
+      },
+      {
+        "from": "b3",
+        "to": "cat",
+      },
+      {
+        "from": "b4",
+        "to": "cat",
+      },
+      {
+        "from": "cat",
+        "to": "post",
+      },
+    ],
+  },
+  "resnet-block": {
+    "comps": [
+      {
+        "id": "c1",
+        "name": "conv_1",
+        "params": {
+          "inChannels": 64,
+          "kernelSize": 3,
+          "outChannels": 64,
+          "padding": 1,
+          "stride": 1,
+        },
+        "scope": "resnet_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "b1",
+        "name": "bn_1",
+        "params": {
+          "numFeatures": 64,
+        },
+        "scope": "resnet_block",
+        "type": "batchNorm",
+      },
+      {
+        "id": "r1",
+        "name": "relu_1",
+        "params": {},
+        "scope": "resnet_block",
+        "type": "relu",
+      },
+      {
+        "id": "c2",
+        "name": "conv_2",
+        "params": {
+          "inChannels": 64,
+          "kernelSize": 3,
+          "outChannels": 64,
+          "padding": 1,
+          "stride": 1,
+        },
+        "scope": "resnet_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "b2",
+        "name": "bn_2",
+        "params": {
+          "numFeatures": 64,
+        },
+        "scope": "resnet_block",
+        "type": "batchNorm",
+      },
+      {
+        "id": "add",
+        "name": "add",
+        "params": {},
+        "scope": "resnet_block",
+        "type": "add",
+      },
+      {
+        "id": "r2",
+        "name": "relu_2",
+        "params": {},
+        "scope": "resnet_block",
+        "type": "relu",
+      },
+    ],
+    "conns": [
+      {
+        "from": "c1",
+        "to": "b1",
+      },
+      {
+        "from": "b1",
+        "to": "r1",
+      },
+      {
+        "from": "r1",
+        "to": "c2",
+      },
+      {
+        "from": "c2",
+        "to": "b2",
+      },
+      {
+        "from": "b2",
+        "to": "add",
+      },
+      {
+        "from": "c1",
+        "to": "add",
+      },
+      {
+        "from": "add",
+        "to": "r2",
+      },
+    ],
+  },
+  "rope-attention-block": {
+    "comps": [
+      {
+        "id": "rms",
+        "name": "rms_norm",
+        "params": {
+          "normalizedShape": 4096,
+        },
+        "scope": "rope_attention_block",
+        "type": "rmsNorm",
+      },
+      {
+        "id": "rope",
+        "name": "rope",
+        "params": {
+          "dim": 128,
+        },
+        "scope": "rope_attention_block",
+        "type": "rope",
+      },
+      {
+        "id": "gqa",
+        "name": "gqa",
+        "params": {
+          "dropout": 0,
+          "embedDim": 4096,
+          "numHeads": 32,
+        },
+        "scope": "rope_attention_block",
+        "type": "multiHeadAttention",
+      },
+      {
+        "id": "add",
+        "name": "residual",
+        "params": {},
+        "scope": "rope_attention_block",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "rms",
+        "to": "rope",
+      },
+      {
+        "from": "rope",
+        "to": "gqa",
+      },
+      {
+        "from": "gqa",
+        "to": "add",
+      },
+    ],
+  },
+  "rwkv-block": {
+    "comps": [
+      {
+        "id": "ln1",
+        "name": "ln_time",
+        "params": {
+          "normalizedShape": 1024,
+        },
+        "scope": "rwkv_block",
+        "type": "layerNorm",
+      },
+      {
+        "id": "tm",
+        "name": "time_mix",
+        "params": {
+          "bias": true,
+          "outFeatures": 1024,
+        },
+        "scope": "rwkv_block",
+        "type": "linear",
+      },
+      {
+        "id": "a1",
+        "name": "add_time",
+        "params": {},
+        "scope": "rwkv_block",
+        "type": "add",
+      },
+      {
+        "id": "ln2",
+        "name": "ln_channel",
+        "params": {
+          "normalizedShape": 1024,
+        },
+        "scope": "rwkv_block",
+        "type": "layerNorm",
+      },
+      {
+        "id": "cm",
+        "name": "channel_mix",
+        "params": {
+          "embedDim": 1024,
+          "ffDim": 4096,
+        },
+        "scope": "rwkv_block",
+        "type": "feedForward",
+      },
+      {
+        "id": "a2",
+        "name": "add_channel",
+        "params": {},
+        "scope": "rwkv_block",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "ln1",
+        "to": "tm",
+      },
+      {
+        "from": "tm",
+        "to": "a1",
+      },
+      {
+        "from": "a1",
+        "to": "ln2",
+      },
+      {
+        "from": "ln2",
+        "to": "cm",
+      },
+      {
+        "from": "cm",
+        "to": "a2",
+      },
+    ],
+  },
+  "s4-block": {
+    "comps": [
+      {
+        "id": "in",
+        "name": "s4_linear_in",
+        "params": {
+          "bias": true,
+          "outFeatures": 256,
+        },
+        "scope": "s4_block",
+        "type": "linear",
+      },
+      {
+        "id": "ssm",
+        "name": "s4_kernel",
+        "params": {
+          "dModel": 256,
+          "dState": 64,
+        },
+        "scope": "s4_block",
+        "type": "mamba",
+      },
+      {
+        "id": "glu",
+        "name": "s4_gate",
+        "params": {
+          "dim": -1,
+        },
+        "scope": "s4_block",
+        "type": "glu",
+      },
+      {
+        "id": "out",
+        "name": "s4_linear_out",
+        "params": {
+          "bias": true,
+          "outFeatures": 256,
+        },
+        "scope": "s4_block",
+        "type": "linear",
+      },
+      {
+        "id": "add",
+        "name": "residual",
+        "params": {},
+        "scope": "s4_block",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "in",
+        "to": "ssm",
+      },
+      {
+        "from": "ssm",
+        "to": "glu",
+      },
+      {
+        "from": "glu",
+        "to": "out",
+      },
+      {
+        "from": "out",
+        "to": "add",
+      },
+      {
+        "from": "in",
+        "to": "add",
+      },
+    ],
+  },
+  "se-block": {
+    "comps": [
+      {
+        "id": "gap",
+        "name": "squeeze",
+        "params": {},
+        "scope": "se_block",
+        "type": "globalAvgPool2d",
+      },
+      {
+        "id": "fc1",
+        "name": "fc_reduce",
+        "params": {
+          "bias": false,
+          "outFeatures": 16,
+        },
+        "scope": "se_block",
+        "type": "linear",
+      },
+      {
+        "id": "r1",
+        "name": "relu",
+        "params": {},
+        "scope": "se_block",
+        "type": "relu",
+      },
+      {
+        "id": "fc2",
+        "name": "fc_expand",
+        "params": {
+          "bias": false,
+          "outFeatures": 256,
+        },
+        "scope": "se_block",
+        "type": "linear",
+      },
+      {
+        "id": "sig",
+        "name": "excitation",
+        "params": {},
+        "scope": "se_block",
+        "type": "sigmoid",
+      },
+      {
+        "id": "add",
+        "name": "scale",
+        "params": {},
+        "scope": "se_block",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "gap",
+        "to": "fc1",
+      },
+      {
+        "from": "fc1",
+        "to": "r1",
+      },
+      {
+        "from": "r1",
+        "to": "fc2",
+      },
+      {
+        "from": "fc2",
+        "to": "sig",
+      },
+      {
+        "from": "sig",
+        "to": "add",
+      },
+    ],
+  },
+  "shufflenet-block": {
+    "comps": [
+      {
+        "id": "gc1",
+        "name": "group_conv_1x1",
+        "params": {
+          "groups": 4,
+          "kernelSize": 1,
+          "outChannels": 64,
+        },
+        "scope": "shufflenet_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "bn1",
+        "name": "bn_1",
+        "params": {
+          "numFeatures": 64,
+        },
+        "scope": "shufflenet_block",
+        "type": "batchNorm",
+      },
+      {
+        "id": "cs",
+        "name": "channel_shuffle",
+        "params": {
+          "groups": 4,
+        },
+        "scope": "shufflenet_block",
+        "type": "channelShuffle",
+      },
+      {
+        "id": "dw",
+        "name": "depthwise_3x3",
+        "params": {
+          "kernelSize": 3,
+          "padding": 1,
+          "stride": 1,
+        },
+        "scope": "shufflenet_block",
+        "type": "depthwiseConv2d",
+      },
+      {
+        "id": "bn2",
+        "name": "bn_2",
+        "params": {
+          "numFeatures": 64,
+        },
+        "scope": "shufflenet_block",
+        "type": "batchNorm",
+      },
+      {
+        "id": "gc2",
+        "name": "group_conv_proj",
+        "params": {
+          "groups": 4,
+          "kernelSize": 1,
+          "outChannels": 64,
+        },
+        "scope": "shufflenet_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "add",
+        "name": "residual",
+        "params": {},
+        "scope": "shufflenet_block",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "gc1",
+        "to": "bn1",
+      },
+      {
+        "from": "bn1",
+        "to": "cs",
+      },
+      {
+        "from": "cs",
+        "to": "dw",
+      },
+      {
+        "from": "dw",
+        "to": "bn2",
+      },
+      {
+        "from": "bn2",
+        "to": "gc2",
+      },
+      {
+        "from": "gc2",
+        "to": "add",
+      },
+      {
+        "from": "gc1",
+        "to": "add",
+      },
+    ],
+  },
+  "siamese-block": {
+    "comps": [
+      {
+        "id": "la_l1",
+        "name": "enc_a_fc1",
+        "params": {
+          "bias": true,
+          "outFeatures": 128,
+        },
+        "scope": "siamese_network",
+        "type": "linear",
+      },
+      {
+        "id": "la_r",
+        "name": "enc_a_relu",
+        "params": {},
+        "scope": "siamese_network",
+        "type": "relu",
+      },
+      {
+        "id": "la_l2",
+        "name": "enc_a_fc2",
+        "params": {
+          "bias": true,
+          "outFeatures": 64,
+        },
+        "scope": "siamese_network",
+        "type": "linear",
+      },
+      {
+        "id": "lb_l1",
+        "name": "enc_b_fc1",
+        "params": {
+          "bias": true,
+          "outFeatures": 128,
+        },
+        "scope": "siamese_network",
+        "type": "linear",
+      },
+      {
+        "id": "lb_r",
+        "name": "enc_b_relu",
+        "params": {},
+        "scope": "siamese_network",
+        "type": "relu",
+      },
+      {
+        "id": "lb_l2",
+        "name": "enc_b_fc2",
+        "params": {
+          "bias": true,
+          "outFeatures": 64,
+        },
+        "scope": "siamese_network",
+        "type": "linear",
+      },
+      {
+        "id": "dist",
+        "name": "distance",
+        "params": {},
+        "scope": "siamese_network",
+        "type": "add",
+      },
+      {
+        "id": "out",
+        "name": "similarity",
+        "params": {},
+        "scope": "siamese_network",
+        "type": "output",
+      },
+    ],
+    "conns": [
+      {
+        "from": "la_l1",
+        "to": "la_r",
+      },
+      {
+        "from": "la_r",
+        "to": "la_l2",
+      },
+      {
+        "from": "la_l2",
+        "to": "dist",
+      },
+      {
+        "from": "lb_l1",
+        "to": "lb_r",
+      },
+      {
+        "from": "lb_r",
+        "to": "lb_l2",
+      },
+      {
+        "from": "lb_l2",
+        "to": "dist",
+      },
+      {
+        "from": "dist",
+        "to": "out",
+      },
+    ],
+  },
+  "softmax-classifier": {
+    "comps": [
+      {
+        "id": "lin",
+        "name": "classifier",
+        "params": {
+          "bias": true,
+          "outFeatures": 10,
+        },
+        "scope": "softmax_classifier",
+        "type": "linear",
+      },
+      {
+        "id": "sm",
+        "name": "softmax",
+        "params": {
+          "dim": 1,
+        },
+        "scope": "softmax_classifier",
+        "type": "softmax",
+      },
+      {
+        "id": "out",
+        "name": "output",
+        "params": {},
+        "scope": "softmax_classifier",
+        "type": "output",
+      },
+    ],
+    "conns": [
+      {
+        "from": "lin",
+        "to": "sm",
+      },
+      {
+        "from": "sm",
+        "to": "out",
+      },
+    ],
+  },
+  "stylegan-block": {
+    "comps": [
+      {
+        "id": "ada",
+        "name": "style_modulate",
+        "params": {
+          "numFeatures": 512,
+        },
+        "scope": "stylegan_block",
+        "type": "adaIN",
+      },
+      {
+        "id": "cv",
+        "name": "modulated_conv",
+        "params": {
+          "kernelSize": 3,
+          "outChannels": 512,
+          "padding": 1,
+        },
+        "scope": "stylegan_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "noise",
+        "name": "noise_injection",
+        "params": {},
+        "scope": "stylegan_block",
+        "type": "add",
+      },
+      {
+        "id": "act",
+        "name": "leaky_relu",
+        "params": {
+          "negativeSlope": 0.2,
+        },
+        "scope": "stylegan_block",
+        "type": "leakyRelu",
+      },
+    ],
+    "conns": [
+      {
+        "from": "ada",
+        "to": "cv",
+      },
+      {
+        "from": "cv",
+        "to": "noise",
+      },
+      {
+        "from": "noise",
+        "to": "act",
+      },
+    ],
+  },
+  "swiglu-ffn-block": {
+    "comps": [
+      {
+        "id": "rms",
+        "name": "rms_norm",
+        "params": {
+          "normalizedShape": 4096,
+        },
+        "scope": "swiglu_ffn_block",
+        "type": "rmsNorm",
+      },
+      {
+        "id": "swiglu",
+        "name": "swiglu",
+        "params": {
+          "hiddenFeatures": 11008,
+          "inFeatures": 4096,
+        },
+        "scope": "swiglu_ffn_block",
+        "type": "swiglu",
+      },
+      {
+        "id": "add",
+        "name": "residual",
+        "params": {},
+        "scope": "swiglu_ffn_block",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "rms",
+        "to": "swiglu",
+      },
+      {
+        "from": "swiglu",
+        "to": "add",
+      },
+    ],
+  },
+  "swin-block": {
+    "comps": [
+      {
+        "id": "wa",
+        "name": "window_attn",
+        "params": {
+          "embedDim": 96,
+          "numHeads": 3,
+          "windowSize": 7,
+        },
+        "scope": "swin_block",
+        "type": "windowAttention",
+      },
+      {
+        "id": "a1",
+        "name": "add_1",
+        "params": {},
+        "scope": "swin_block",
+        "type": "add",
+      },
+      {
+        "id": "ln1",
+        "name": "layer_norm_1",
+        "params": {
+          "normalizedShape": 96,
+        },
+        "scope": "swin_block",
+        "type": "layerNorm",
+      },
+      {
+        "id": "ff",
+        "name": "ffn",
+        "params": {
+          "embedDim": 96,
+          "ffDim": 384,
+        },
+        "scope": "swin_block",
+        "type": "feedForward",
+      },
+      {
+        "id": "a2",
+        "name": "add_2",
+        "params": {},
+        "scope": "swin_block",
+        "type": "add",
+      },
+      {
+        "id": "ln2",
+        "name": "layer_norm_2",
+        "params": {
+          "normalizedShape": 96,
+        },
+        "scope": "swin_block",
+        "type": "layerNorm",
+      },
+    ],
+    "conns": [
+      {
+        "from": "wa",
+        "to": "a1",
+      },
+      {
+        "from": "a1",
+        "to": "ln1",
+      },
+      {
+        "from": "ln1",
+        "to": "ff",
+      },
+      {
+        "from": "ff",
+        "to": "a2",
+      },
+      {
+        "from": "a2",
+        "to": "ln2",
+      },
+    ],
+  },
+  "tcn-block": {
+    "comps": [
+      {
+        "id": "c1",
+        "name": "dilated_conv_1",
+        "params": {
+          "kernelSize": 3,
+          "outChannels": 64,
+          "padding": 2,
+        },
+        "scope": "tcn_block",
+        "type": "conv1d",
+      },
+      {
+        "id": "r1",
+        "name": "relu_1",
+        "params": {},
+        "scope": "tcn_block",
+        "type": "relu",
+      },
+      {
+        "id": "d1",
+        "name": "dropout_1",
+        "params": {
+          "p": 0.2,
+        },
+        "scope": "tcn_block",
+        "type": "dropout",
+      },
+      {
+        "id": "c2",
+        "name": "dilated_conv_2",
+        "params": {
+          "kernelSize": 3,
+          "outChannels": 64,
+          "padding": 4,
+        },
+        "scope": "tcn_block",
+        "type": "conv1d",
+      },
+      {
+        "id": "r2",
+        "name": "relu_2",
+        "params": {},
+        "scope": "tcn_block",
+        "type": "relu",
+      },
+      {
+        "id": "d2",
+        "name": "dropout_2",
+        "params": {
+          "p": 0.2,
+        },
+        "scope": "tcn_block",
+        "type": "dropout",
+      },
+      {
+        "id": "res",
+        "name": "res_conv_1x1",
+        "params": {
+          "kernelSize": 1,
+          "outChannels": 64,
+        },
+        "scope": "tcn_block",
+        "type": "conv1d",
+      },
+      {
+        "id": "add",
+        "name": "add",
+        "params": {},
+        "scope": "tcn_block",
+        "type": "add",
+      },
+      {
+        "id": "out",
+        "name": "relu_out",
+        "params": {},
+        "scope": "tcn_block",
+        "type": "relu",
+      },
+    ],
+    "conns": [
+      {
+        "from": "c1",
+        "to": "r1",
+      },
+      {
+        "from": "r1",
+        "to": "d1",
+      },
+      {
+        "from": "d1",
+        "to": "c2",
+      },
+      {
+        "from": "c2",
+        "to": "r2",
+      },
+      {
+        "from": "r2",
+        "to": "d2",
+      },
+      {
+        "from": "d2",
+        "to": "add",
+      },
+      {
+        "from": "res",
+        "to": "add",
+      },
+      {
+        "from": "add",
+        "to": "out",
+      },
+    ],
+  },
+  "timesformer-block": {
+    "comps": [
+      {
+        "id": "tub",
+        "name": "tubelet_embed",
+        "params": {
+          "embedDim": 768,
+          "tubeletSize": [
+            2,
+            16,
+            16,
+          ],
+        },
+        "scope": "timesformer_block",
+        "type": "tubeletEmbed",
+      },
+      {
+        "id": "dst",
+        "name": "space_time_attn",
+        "params": {
+          "embedDim": 768,
+          "numHeads": 12,
+        },
+        "scope": "timesformer_block",
+        "type": "dividedSpaceTimeAttention",
+      },
+      {
+        "id": "ln1",
+        "name": "norm_1",
+        "params": {
+          "normalizedShape": 768,
+        },
+        "scope": "timesformer_block",
+        "type": "layerNorm",
+      },
+      {
+        "id": "ff",
+        "name": "ffn",
+        "params": {
+          "embedDim": 768,
+          "ffDim": 3072,
+        },
+        "scope": "timesformer_block",
+        "type": "feedForward",
+      },
+      {
+        "id": "ln2",
+        "name": "norm_2",
+        "params": {
+          "normalizedShape": 768,
+        },
+        "scope": "timesformer_block",
+        "type": "layerNorm",
+      },
+    ],
+    "conns": [
+      {
+        "from": "tub",
+        "to": "dst",
+      },
+      {
+        "from": "dst",
+        "to": "ln1",
+      },
+      {
+        "from": "ln1",
+        "to": "ff",
+      },
+      {
+        "from": "ff",
+        "to": "ln2",
+      },
+    ],
+  },
+  "transformer-layer": {
+    "comps": [
+      {
+        "id": "ln1",
+        "name": "ln_1",
+        "params": {
+          "normalizedShape": 512,
+        },
+        "scope": "transformer_layer",
+        "type": "layerNorm",
+      },
+      {
+        "id": "mha",
+        "name": "mha",
+        "params": {
+          "dropout": 0.1,
+          "embedDim": 512,
+          "numHeads": 8,
+        },
+        "scope": "transformer_layer",
+        "type": "multiHeadAttention",
+      },
+      {
+        "id": "add1",
+        "name": "add_1",
+        "params": {},
+        "scope": "transformer_layer",
+        "type": "add",
+      },
+      {
+        "id": "ln2",
+        "name": "ln_2",
+        "params": {
+          "normalizedShape": 512,
+        },
+        "scope": "transformer_layer",
+        "type": "layerNorm",
+      },
+      {
+        "id": "ff",
+        "name": "ffn",
+        "params": {
+          "dModel": 512,
+          "dff": 2048,
+          "dropout": 0.1,
+        },
+        "scope": "transformer_layer",
+        "type": "feedForward",
+      },
+      {
+        "id": "add2",
+        "name": "add_2",
+        "params": {},
+        "scope": "transformer_layer",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "ln1",
+        "to": "mha",
+      },
+      {
+        "from": "mha",
+        "to": "add1",
+      },
+      {
+        "from": "add1",
+        "to": "ln2",
+      },
+      {
+        "from": "ln2",
+        "to": "ff",
+      },
+      {
+        "from": "ff",
+        "to": "add2",
+      },
+    ],
+  },
+  "two-tower": {
+    "comps": [
+      {
+        "id": "u_emb",
+        "name": "user_embedding",
+        "params": {
+          "embeddingDim": 128,
+          "numEmbeddings": 100000,
+        },
+        "scope": "two_tower_model",
+        "type": "embedding",
+      },
+      {
+        "id": "u_lin",
+        "name": "user_linear",
+        "params": {
+          "bias": true,
+          "outFeatures": 64,
+        },
+        "scope": "two_tower_model",
+        "type": "linear",
+      },
+      {
+        "id": "u_rel",
+        "name": "user_relu",
+        "params": {},
+        "scope": "two_tower_model",
+        "type": "relu",
+      },
+      {
+        "id": "i_emb",
+        "name": "item_embedding",
+        "params": {
+          "embeddingDim": 128,
+          "numEmbeddings": 500000,
+        },
+        "scope": "two_tower_model",
+        "type": "embedding",
+      },
+      {
+        "id": "i_lin",
+        "name": "item_linear",
+        "params": {
+          "bias": true,
+          "outFeatures": 64,
+        },
+        "scope": "two_tower_model",
+        "type": "linear",
+      },
+      {
+        "id": "i_rel",
+        "name": "item_relu",
+        "params": {},
+        "scope": "two_tower_model",
+        "type": "relu",
+      },
+      {
+        "id": "dot",
+        "name": "dot_product",
+        "params": {},
+        "scope": "two_tower_model",
+        "type": "add",
+      },
+      {
+        "id": "sig",
+        "name": "score",
+        "params": {},
+        "scope": "two_tower_model",
+        "type": "sigmoid",
+      },
+      {
+        "id": "out",
+        "name": "output",
+        "params": {},
+        "scope": "two_tower_model",
+        "type": "output",
+      },
+    ],
+    "conns": [
+      {
+        "from": "u_emb",
+        "to": "u_lin",
+      },
+      {
+        "from": "u_lin",
+        "to": "u_rel",
+      },
+      {
+        "from": "u_rel",
+        "to": "dot",
+      },
+      {
+        "from": "i_emb",
+        "to": "i_lin",
+      },
+      {
+        "from": "i_lin",
+        "to": "i_rel",
+      },
+      {
+        "from": "i_rel",
+        "to": "dot",
+      },
+      {
+        "from": "dot",
+        "to": "sig",
+      },
+      {
+        "from": "sig",
+        "to": "out",
+      },
+    ],
+  },
+  "u-net": {
+    "comps": [
+      {
+        "id": "e1c",
+        "name": "enc1_conv",
+        "params": {
+          "kernelSize": 3,
+          "outChannels": 64,
+          "padding": 1,
+        },
+        "scope": "u_net_full",
+        "type": "conv2d",
+      },
+      {
+        "id": "e1r",
+        "name": "enc1_relu",
+        "params": {},
+        "scope": "u_net_full",
+        "type": "relu",
+      },
+      {
+        "id": "e1p",
+        "name": "enc1_pool",
+        "params": {
+          "kernelSize": 2,
+          "stride": 2,
+        },
+        "scope": "u_net_full",
+        "type": "maxpool2d",
+      },
+      {
+        "id": "e2c",
+        "name": "enc2_conv",
+        "params": {
+          "kernelSize": 3,
+          "outChannels": 128,
+          "padding": 1,
+        },
+        "scope": "u_net_full",
+        "type": "conv2d",
+      },
+      {
+        "id": "e2r",
+        "name": "enc2_relu",
+        "params": {},
+        "scope": "u_net_full",
+        "type": "relu",
+      },
+      {
+        "id": "e2p",
+        "name": "enc2_pool",
+        "params": {
+          "kernelSize": 2,
+          "stride": 2,
+        },
+        "scope": "u_net_full",
+        "type": "maxpool2d",
+      },
+      {
+        "id": "bn",
+        "name": "bottleneck",
+        "params": {
+          "kernelSize": 3,
+          "outChannels": 256,
+          "padding": 1,
+        },
+        "scope": "u_net_full",
+        "type": "conv2d",
+      },
+      {
+        "id": "bnr",
+        "name": "bottleneck_relu",
+        "params": {},
+        "scope": "u_net_full",
+        "type": "relu",
+      },
+      {
+        "id": "d2u",
+        "name": "dec2_up",
+        "params": {
+          "kernelSize": 2,
+          "outChannels": 128,
+          "stride": 2,
+        },
+        "scope": "u_net_full",
+        "type": "transposeConv2d",
+      },
+      {
+        "id": "d2cat",
+        "name": "dec2_concat",
+        "params": {
+          "dim": 1,
+        },
+        "scope": "u_net_full",
+        "type": "concatenate",
+      },
+      {
+        "id": "d2c",
+        "name": "dec2_conv",
+        "params": {
+          "kernelSize": 3,
+          "outChannels": 128,
+          "padding": 1,
+        },
+        "scope": "u_net_full",
+        "type": "conv2d",
+      },
+      {
+        "id": "d1u",
+        "name": "dec1_up",
+        "params": {
+          "kernelSize": 2,
+          "outChannels": 64,
+          "stride": 2,
+        },
+        "scope": "u_net_full",
+        "type": "transposeConv2d",
+      },
+      {
+        "id": "d1cat",
+        "name": "dec1_concat",
+        "params": {
+          "dim": 1,
+        },
+        "scope": "u_net_full",
+        "type": "concatenate",
+      },
+    ],
+    "conns": [
+      {
+        "from": "e1c",
+        "to": "e1r",
+      },
+      {
+        "from": "e1r",
+        "to": "e1p",
+      },
+      {
+        "from": "e1p",
+        "to": "e2c",
+      },
+      {
+        "from": "e2c",
+        "to": "e2r",
+      },
+      {
+        "from": "e2r",
+        "to": "e2p",
+      },
+      {
+        "from": "e2p",
+        "to": "bn",
+      },
+      {
+        "from": "bn",
+        "to": "bnr",
+      },
+      {
+        "from": "bnr",
+        "to": "d2u",
+      },
+      {
+        "from": "d2u",
+        "to": "d2cat",
+      },
+      {
+        "from": "e2r",
+        "to": "d2cat",
+      },
+      {
+        "from": "d2cat",
+        "to": "d2c",
+      },
+      {
+        "from": "d2c",
+        "to": "d1u",
+      },
+      {
+        "from": "d1u",
+        "to": "d1cat",
+      },
+      {
+        "from": "e1r",
+        "to": "d1cat",
+      },
+    ],
+  },
+  "unet-skip-block": {
+    "comps": [
+      {
+        "id": "up",
+        "name": "upsample",
+        "params": {
+          "mode": "bilinear",
+          "scaleFactor": 2,
+        },
+        "scope": "u_net_skip_block",
+        "type": "upsample",
+      },
+      {
+        "id": "cat",
+        "name": "concat_skip",
+        "params": {
+          "dim": 1,
+        },
+        "scope": "u_net_skip_block",
+        "type": "concatenate",
+      },
+      {
+        "id": "c1",
+        "name": "conv_1",
+        "params": {
+          "inChannels": 256,
+          "kernelSize": 3,
+          "outChannels": 128,
+          "padding": 1,
+        },
+        "scope": "u_net_skip_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "b1",
+        "name": "bn_1",
+        "params": {
+          "numFeatures": 128,
+        },
+        "scope": "u_net_skip_block",
+        "type": "batchNorm",
+      },
+      {
+        "id": "r1",
+        "name": "relu_1",
+        "params": {},
+        "scope": "u_net_skip_block",
+        "type": "relu",
+      },
+      {
+        "id": "c2",
+        "name": "conv_2",
+        "params": {
+          "inChannels": 128,
+          "kernelSize": 3,
+          "outChannels": 128,
+          "padding": 1,
+        },
+        "scope": "u_net_skip_block",
+        "type": "conv2d",
+      },
+      {
+        "id": "b2",
+        "name": "bn_2",
+        "params": {
+          "numFeatures": 128,
+        },
+        "scope": "u_net_skip_block",
+        "type": "batchNorm",
+      },
+      {
+        "id": "r2",
+        "name": "relu_2",
+        "params": {},
+        "scope": "u_net_skip_block",
+        "type": "relu",
+      },
+    ],
+    "conns": [
+      {
+        "from": "up",
+        "to": "cat",
+      },
+      {
+        "from": "cat",
+        "to": "c1",
+      },
+      {
+        "from": "c1",
+        "to": "b1",
+      },
+      {
+        "from": "b1",
+        "to": "r1",
+      },
+      {
+        "from": "r1",
+        "to": "c2",
+      },
+      {
+        "from": "c2",
+        "to": "b2",
+      },
+      {
+        "from": "b2",
+        "to": "r2",
+      },
+    ],
+  },
+  "vae-decoder": {
+    "comps": [
+      {
+        "id": "in",
+        "name": "latent_proj",
+        "params": {
+          "bias": true,
+          "outFeatures": 256,
+        },
+        "scope": "vae_decoder",
+        "type": "linear",
+      },
+      {
+        "id": "r",
+        "name": "dec_relu",
+        "params": {},
+        "scope": "vae_decoder",
+        "type": "relu",
+      },
+      {
+        "id": "h",
+        "name": "dec_hidden",
+        "params": {
+          "bias": true,
+          "outFeatures": 512,
+        },
+        "scope": "vae_decoder",
+        "type": "linear",
+      },
+      {
+        "id": "out",
+        "name": "reconstruction",
+        "params": {},
+        "scope": "vae_decoder",
+        "type": "sigmoid",
+      },
+    ],
+    "conns": [
+      {
+        "from": "in",
+        "to": "r",
+      },
+      {
+        "from": "r",
+        "to": "h",
+      },
+      {
+        "from": "h",
+        "to": "out",
+      },
+    ],
+  },
+  "vae-encoder": {
+    "comps": [
+      {
+        "id": "enc",
+        "name": "encoder",
+        "params": {
+          "bias": true,
+          "outFeatures": 256,
+        },
+        "scope": "vae_encoder",
+        "type": "linear",
+      },
+      {
+        "id": "h",
+        "name": "enc_relu",
+        "params": {},
+        "scope": "vae_encoder",
+        "type": "relu",
+      },
+      {
+        "id": "mu",
+        "name": "mu_head",
+        "params": {
+          "bias": true,
+          "outFeatures": 32,
+        },
+        "scope": "vae_encoder",
+        "type": "linear",
+      },
+      {
+        "id": "logv",
+        "name": "logvar_head",
+        "params": {
+          "bias": true,
+          "outFeatures": 32,
+        },
+        "scope": "vae_encoder",
+        "type": "linear",
+      },
+      {
+        "id": "add",
+        "name": "reparameterize",
+        "params": {},
+        "scope": "vae_encoder",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "enc",
+        "to": "h",
+      },
+      {
+        "from": "h",
+        "to": "mu",
+      },
+      {
+        "from": "h",
+        "to": "logv",
+      },
+      {
+        "from": "mu",
+        "to": "add",
+      },
+      {
+        "from": "logv",
+        "to": "add",
+      },
+    ],
+  },
+  "vit-block": {
+    "comps": [
+      {
+        "id": "pe",
+        "name": "patch_embed",
+        "params": {
+          "embedDim": 768,
+          "imgSize": 224,
+          "patchSize": 16,
+        },
+        "scope": "vit_block",
+        "type": "patchEmbed",
+      },
+      {
+        "id": "pos",
+        "name": "pos_enc",
+        "params": {
+          "embedDim": 768,
+          "maxLen": 197,
+        },
+        "scope": "vit_block",
+        "type": "positionalEncoding",
+      },
+      {
+        "id": "ln1",
+        "name": "ln_1",
+        "params": {
+          "normalizedShape": 768,
+        },
+        "scope": "vit_block",
+        "type": "layerNorm",
+      },
+      {
+        "id": "mha",
+        "name": "mha",
+        "params": {
+          "dropout": 0,
+          "embedDim": 768,
+          "numHeads": 12,
+        },
+        "scope": "vit_block",
+        "type": "multiHeadAttention",
+      },
+      {
+        "id": "a1",
+        "name": "add_1",
+        "params": {},
+        "scope": "vit_block",
+        "type": "add",
+      },
+      {
+        "id": "ln2",
+        "name": "ln_2",
+        "params": {
+          "normalizedShape": 768,
+        },
+        "scope": "vit_block",
+        "type": "layerNorm",
+      },
+      {
+        "id": "ff",
+        "name": "mlp",
+        "params": {
+          "dropout": 0,
+          "embedDim": 768,
+          "ffDim": 3072,
+        },
+        "scope": "vit_block",
+        "type": "feedForward",
+      },
+      {
+        "id": "a2",
+        "name": "add_2",
+        "params": {},
+        "scope": "vit_block",
+        "type": "add",
+      },
+    ],
+    "conns": [
+      {
+        "from": "pe",
+        "to": "pos",
+      },
+      {
+        "from": "pos",
+        "to": "ln1",
+      },
+      {
+        "from": "ln1",
+        "to": "mha",
+      },
+      {
+        "from": "mha",
+        "to": "a1",
+      },
+      {
+        "from": "a1",
+        "to": "ln2",
+      },
+      {
+        "from": "ln2",
+        "to": "ff",
+      },
+      {
+        "from": "ff",
+        "to": "a2",
+      },
+    ],
+  },
+  "vivit-block": {
+    "comps": [
+      {
+        "id": "inp",
+        "name": "video",
+        "params": {
+          "shape": [
+            3,
+            32,
+            224,
+            224,
+          ],
+        },
+        "scope": "vivit_factorized_encoder",
+        "type": "input",
+      },
+      {
+        "id": "tub",
+        "name": "tubelet_embed",
+        "params": {
+          "embedDim": 768,
+          "tubeletSize": [
+            2,
+            16,
+            16,
+          ],
+        },
+        "scope": "vivit_factorized_encoder",
+        "type": "tubeletEmbed",
+      },
+      {
+        "id": "sp",
+        "name": "spatial_encoder",
+        "params": {
+          "embedDim": 768,
+          "ffDim": 3072,
+          "numHeads": 12,
+        },
+        "scope": "vivit_factorized_encoder",
+        "type": "transformerBlock",
+      },
+      {
+        "id": "ls",
+        "name": "spatial_norm",
+        "params": {
+          "normalizedShape": 768,
+        },
+        "scope": "vivit_factorized_encoder",
+        "type": "layerNorm",
+      },
+      {
+        "id": "tp",
+        "name": "temporal_encoder",
+        "params": {
+          "embedDim": 768,
+          "ffDim": 3072,
+          "numHeads": 12,
+        },
+        "scope": "vivit_factorized_encoder",
+        "type": "transformerBlock",
+      },
+      {
+        "id": "lt",
+        "name": "temporal_norm",
+        "params": {
+          "normalizedShape": 768,
+        },
+        "scope": "vivit_factorized_encoder",
+        "type": "layerNorm",
+      },
+      {
+        "id": "head",
+        "name": "classifier",
+        "params": {
+          "bias": true,
+          "outFeatures": 400,
+        },
+        "scope": "vivit_factorized_encoder",
+        "type": "linear",
+      },
+      {
+        "id": "out",
+        "name": "output",
+        "params": {},
+        "scope": "vivit_factorized_encoder",
+        "type": "output",
+      },
+    ],
+    "conns": [
+      {
+        "from": "inp",
+        "to": "tub",
+      },
+      {
+        "from": "tub",
+        "to": "sp",
+      },
+      {
+        "from": "sp",
+        "to": "ls",
+      },
+      {
+        "from": "ls",
+        "to": "tp",
+      },
+      {
+        "from": "tp",
+        "to": "lt",
+      },
+      {
+        "from": "lt",
+        "to": "head",
+      },
+      {
+        "from": "head",
+        "to": "out",
+      },
+    ],
+  },
+  "vqvae-block": {
+    "comps": [
+      {
+        "id": "enc",
+        "name": "encoder_proj",
+        "params": {
+          "bias": true,
+          "outFeatures": 256,
+        },
+        "scope": "vq_vae_block",
+        "type": "linear",
+      },
+      {
+        "id": "vb",
+        "name": "codebook_quantize",
+        "params": {
+          "latentDim": 256,
+        },
+        "scope": "vq_vae_block",
+        "type": "vaeBottleneck",
+      },
+      {
+        "id": "add",
+        "name": "straight_through",
+        "params": {},
+        "scope": "vq_vae_block",
+        "type": "add",
+      },
+      {
+        "id": "dec",
+        "name": "decoder_proj",
+        "params": {
+          "bias": true,
+          "outFeatures": 512,
+        },
+        "scope": "vq_vae_block",
+        "type": "linear",
+      },
+    ],
+    "conns": [
+      {
+        "from": "enc",
+        "to": "vb",
+      },
+      {
+        "from": "vb",
+        "to": "add",
+      },
+      {
+        "from": "enc",
+        "to": "add",
+      },
+      {
+        "from": "add",
+        "to": "dec",
+      },
+    ],
+  },
+  "wavenet-block": {
+    "comps": [
+      {
+        "id": "dc",
+        "name": "dilated_causal_conv",
+        "params": {
+          "dilation": 2,
+          "kernelSize": 2,
+          "outChannels": 256,
+        },
+        "scope": "wavenet_block",
+        "type": "conv1d",
+      },
+      {
+        "id": "tnh",
+        "name": "gate_tanh",
+        "params": {},
+        "scope": "wavenet_block",
+        "type": "tanh",
+      },
+      {
+        "id": "sig",
+        "name": "gate_sigmoid",
+        "params": {},
+        "scope": "wavenet_block",
+        "type": "sigmoid",
+      },
+      {
+        "id": "gat",
+        "name": "gated_activation",
+        "params": {},
+        "scope": "wavenet_block",
+        "type": "multiply",
+      },
+      {
+        "id": "r1x1",
+        "name": "res_conv_1x1",
+        "params": {
+          "kernelSize": 1,
+          "outChannels": 256,
+        },
+        "scope": "wavenet_block",
+        "type": "conv1d",
+      },
+      {
+        "id": "res",
+        "name": "residual_add",
+        "params": {},
+        "scope": "wavenet_block",
+        "type": "add",
+      },
+      {
+        "id": "s1x1",
+        "name": "skip_conv_1x1",
+        "params": {
+          "kernelSize": 1,
+          "outChannels": 256,
+        },
+        "scope": "wavenet_block",
+        "type": "conv1d",
+      },
+    ],
+    "conns": [
+      {
+        "from": "dc",
+        "to": "tnh",
+      },
+      {
+        "from": "dc",
+        "to": "sig",
+      },
+      {
+        "from": "tnh",
+        "to": "gat",
+      },
+      {
+        "from": "sig",
+        "to": "gat",
+      },
+      {
+        "from": "gat",
+        "to": "r1x1",
+      },
+      {
+        "from": "r1x1",
+        "to": "res",
+      },
+      {
+        "from": "gat",
+        "to": "s1x1",
+      },
+    ],
+  },
+}
+`;

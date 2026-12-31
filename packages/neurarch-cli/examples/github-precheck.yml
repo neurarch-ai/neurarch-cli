@@ -1,0 +1,40 @@
+# .github/workflows/neurarch-precheck.yml
+#
+# Runs the pre-checks on every pull request under the repo's .neurarch.yml and
+# uploads SARIF, so a finding shows as a code scanning alert on the line the
+# pull request changed. Code scanning needs a public repo, or GitHub Code
+# Security on a private one.
+name: neurarch pre-check
+on: pull_request
+
+permissions:
+  contents: read
+  security-events: write   # upload-sarif
+
+jobs:
+  precheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0   # git blame dates waivers; the diff anchors results
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Changed lines
+        run: git diff -U0 "origin/${{ github.base_ref }}...HEAD" > changes.diff
+      - name: Layout pre-check
+        run: |
+          mkdir -p sarif
+          npx --yes neurarch layout Qwen/Qwen3-8B --tp 4 --pp 4 --dp 8 --micro 1 --global-batch 512 \
+            --source recipes/qwen3/train.sh --changed-lines changes.diff --sarif sarif/layout.sarif
+      - name: Serving pre-check
+        if: always()
+        run: |
+          npx --yes neurarch serve-check Qwen/Qwen3-8B --gpu l4 --gpus 4 \
+            --source deploy/serve.sh --changed-lines changes.diff --sarif sarif/serve.sarif \
+            --cmd "$(grep -h '^vllm serve' deploy/serve.sh)"
+      - uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3.39.5
+        if: always()   # upload even when a check failed the job
+        with:
+          sarif_file: sarif   # a directory: one file per check, one category each
