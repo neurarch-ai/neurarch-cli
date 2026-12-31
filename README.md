@@ -22,7 +22,7 @@ Docs: <https://www.neurarch.com/docs/cli>.
 ## What is here
 
 This is version 0.5.9. The tree holds every source file that goes into the three bundles the npm
-package ships (106 files), at the paths they have in Neurarch's own repository, plus 41 of their
+package ships (106 files), at the paths they have in Neurarch's own repository, plus 42 of their
 unit tests. It is written by a script from that repository on each release, so it is a mirror: the
 history here is one commit per release.
 
