@@ -1163,13 +1163,14 @@ export function readEngineVersion(v: unknown): number[] | null {
 const vAtLeast = (v: number[], w: number[]) => { for (let i = 0; i < 3; i++) { if ((v[i] ?? 0) !== w[i]) return (v[i] ?? 0) > w[i]; } return true; };
 
 /**
- * The vLLM release whose defaults are assumed when none is given. The tables also carry 0.36.0 and SGLang 1.0.1
- * (pass --vllm-version / --sglang-version). Raising this default turns on the 0.34 KV sizing for every caller
- * that names no version, which moves one config-env reference answer from pass to uncertain: do it together
- * with `npm run build:config-env-tasks`, not alone.
+ * The vLLM and SGLang releases whose defaults are assumed when none is given: the newest ones the tables were
+ * read from (pass --vllm-version / --sglang-version for an older engine). From 0.34 vLLM sizes the KV cache
+ * after warmup, so for an unstated version the memory figure is the pre-0.34 sizing, reported as a floor with
+ * `kv-sized-after-warmup` (info). Moving these moves config-env reference answers: run
+ * `npm run build:config-env-tasks` in the same change.
  */
-export const ASSUMED_VLLM_VERSION = '0.32.0';
-export const ASSUMED_SGLANG_VERSION = '0.5.22';
+export const ASSUMED_VLLM_VERSION = '0.36.0';
+export const ASSUMED_SGLANG_VERSION = '1.0.1';
 
 /**
  * vLLM defaults that changed between releases, read from the release tags:

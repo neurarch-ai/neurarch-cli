@@ -498,7 +498,7 @@ formulas are ported to TypeScript and each function names the upstream file.
   vllm/model_executor/models/gemma3_mm.py), the KV cache specs and the reserve
   (vllm/v1/worker/gpu_worker.py), and the startup plan file format and its
   stale-plan rules (vllm/v1/worker/startup_plan.py), read at release tags
-  v0.11.0 through v0.32.0.
+  v0.11.0 through v0.36.0.
 - SGLang (https://github.com/sgl-project/sglang), Copyright the SGLang authors.
   Ported: mem_fraction_static and the CUDA graph capture lists
   (python/sglang/srt/arg_groups/memory_hook.py).

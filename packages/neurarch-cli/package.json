@@ -1,6 +1,6 @@
 {
   "name": "neurarch",
-  "version": "0.5.9",
+  "version": "0.5.10",
   "description": "The release gate for the open-weight models you run yourself. Before a new base, launch config or chat template goes live, it checks that what you will serve is what you tested: every model your code pulls and what changed since your pin (`neurarch scan`), the prompt your engine sends against the reference (`neurarch template-check`), and whether a serving launch starts and fits the cards (`neurarch serve-check`). Also sizes a training job (peak memory, the smallest card, what a run costs) and checks a parallel layout (`neurarch layout`). Reads published files and your flags; runs nothing.",
   "type": "module",
   "license": "Apache-2.0",

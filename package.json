@@ -1,7 +1,7 @@
 {
   "name": "neurarch-source",
   "private": true,
-  "version": "0.5.9",
+  "version": "0.5.10",
   "description": "Source of the neurarch CLI (npm: neurarch), the release gate for open-weight models.",
   "license": "Apache-2.0",
   "type": "module",

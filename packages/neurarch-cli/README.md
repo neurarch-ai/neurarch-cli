@@ -655,7 +655,7 @@ What it checks (exit 1 on any `block`):
      way `llama-kv-cache-iswa.cpp` sizes them, weights from the GGUF header.
 4. **Quant and dtype vs the card**: each engine release's own
    `get_min_capability()` per method and compressed-tensors scheme, generated
-   from vLLM (0.11.0, 0.19.1, 0.32.0) and SGLang (0.5.22) source by
+   from vLLM (0.11.0, 0.19.1, 0.32.0, 0.36.0) and SGLang (0.5.22, 1.0.1) source by
    `scripts/gen-serve-engine-tables.mjs`, with the line it came from; methods
    vLLM moved to plugins (GGUF in 0.24.0, bitsandbytes in 0.28.0) name the
    plugin. For vLLM, also: an fp8 KV cache (`--kv-cache-dtype fp8`) on a card
@@ -696,8 +696,9 @@ $ npx neurarch serve-check Qwen/Qwen3-8B --gpu l4 --gpus 4 -- vllm serve Qwen/Qw
   Qwen/Qwen3-8B on vLLM
   TP 4 x PP 1 x DP 1, 4 x l4 (sm89), dtype bf16, weights unquantized, KV cache auto
   served length 65536 (--max-model-len 65536); the model's derived maximum 40960
-  engine vLLM 0.32.0 (assumed; pass --vllm-version to change)
-  default assumed: gpu_memory_utilization 0.92 (vLLM >= 0.20.0 default)
+  engine vLLM 0.36.0 (assumed; pass --vllm-version to change)
+  default assumed: gpu_memory_utilization 0.92, the sizing before 0.34.0 (vLLM >= 0.34.0 defaults to 1.0 and sizes the KV cache after warmup; expect more than this estimate)
+  default assumed: block size 64 (vLLM >= 0.34.0 default; 16 before)
   default assumed: CUDA graph memory taken from the KV budget (vLLM >= 0.20.0)
   default assumed: max_num_batched_tokens 2048 (vllm serve default on L4 (24 GB))
 
@@ -705,28 +706,33 @@ $ npx neurarch serve-check Qwen/Qwen3-8B --gpu l4 --gpus 4 -- vllm serve Qwen/Qw
                    - weights 3.81 GiB
                    - activation peak 0.58 GiB (estimate; vLLM measures this)
                    - non-torch (NCCL, CUDA) 0.27 GiB (estimate; vLLM measures this)
-                   - CUDA graphs 1.04 GiB (estimate; vLLM measures this)
-                   = KV cache 14.57 GiB: 26,529 blocks of 16 tokens (36 full)
+                   - CUDA graphs 0.53 GiB (estimate; vLLM measures this)
+                   = KV cache 15.08 GiB: 6,864 blocks of 64 tokens (36 full)
                    36,864 KV bytes per token over the full-length layers; one full-length request 2.25 GiB
-                   vLLM would print: GPU KV cache size: 424,464 tokens; Maximum concurrency for 65,536 tokens per request: 6.47x
-                   weights: 2 bytes per parameter (16-bit)
+                   vLLM would print: GPU KV cache size: 439,296 tokens; Maximum concurrency for 65,536 tokens per request: 6.70x
+                   weights: 2 bytes per parameter (16-bit); within 0.0% of the checkpoint's 16.4 GB
                    card total: derived: nvidia-smi 23034 MiB less the 468 MiB gap measured on H100
 
   block Served length 65536 is past the model's 40960-token context
         The engine refuses to start ("User-specified max_model_len (65536) is greater than the derived max_model_len (40960)") unless VLLM_ALLOW_LONG_MAX_MODEL_LEN=1 is set, and with it set, positions past the trained length are extrapolated.
-        fix: Serve at most 40960, or add rope scaling where the model card supports it, with the card's own original length (e.g. --hf-overrides '{"rope_scaling":{"rope_type":"yarn","factor":F,"original_max_position_embeddings":N}}', with N x F >= 65536; N is the native length the card states, which can be below max_position_embeddings).
+        fix: Serve at most 40960, or add rope scaling where the model card supports it, with the card's own original length (e.g. --hf-overrides '{"rope_scaling":{"rope_type":"yarn","factor":F,"original_max_position_embeddings":N},"max_position_embeddings":65536}', with N x F >= 65536; N is the native length the card states, which can be below max_position_embeddings; this engine does not scale max_position_embeddings for YaRN, so it is raised in the same override).
   warn  --max-num-seqs 256, but at most 6 requests fit at the full 65536 tokens
-        vLLM's pool would hold 26,529 blocks of 16 tokens; a full-length request takes 4,096. Shorter requests pack more, but once long ones arrive the scheduler preempts or queues past ~6.
+        vLLM's pool would hold 6,864 blocks of 64 tokens; a full-length request takes 1,024. Shorter requests pack more, but once long ones arrive the scheduler preempts or queues past ~6.
         fix: Set the flag to what fits (6), shorten the max length, use an fp8 KV cache, or add GPUs as DP replicas.
+  info  vLLM 0.36.0 sizes the KV cache after warmup from measured memory; the figures here are the earlier estimate
+        From 0.34.0 the extensible KV cache is on by default: the cache is committed after CUDA graph capture and warmup from the memory actually free, less a measured reserve and a margin, and gpu_memory_utilization defaults to 1.0. This estimate still holds back 8% of the card (22.04 GiB x 0.92). Upstream measured 4 to 10% more KV tokens than that on eight models on GB200, so expect the engine's own log to show more than the number here. Nothing in this check has been fitted to a 0.34 log.
+        source: https://github.com/vllm-project/vllm/pull/56492
   info  The template has a thinking block and no --reasoning-parser is set
         The reasoning text comes back inside message.content instead of reasoning_content, which breaks clients that hide or strip it.
         fix: Add --reasoning-parser qwen3 (the vLLM recipe for Qwen/Qwen3-8B).
-        source: github.com/vllm-project/recipes/blob/2338e9edec/models/Qwen/Qwen3-8B.yaml
+        source: github.com/vllm-project/recipes/blob/ccb0ffae52/models/Qwen/Qwen3-8B.yaml
   info  pad_token_id 151643 is also an EOS id
         Serving engines do not pad, so generation is unaffected; a fine-tune on this tokenizer that masks pad tokens out of the loss also masks every EOS, and the tuned model stops learning to stop.
         fix: For fine-tuning, set a distinct pad token.
 
-  checked: gpu-count, tp-heads, tp-kv-heads, tp-ffn, context, quant-support, memory, memory-fit, chat-template, recipe, sampler
+  checked: gpu-count, tp-heads, tp-kv-heads, tp-ffn, context, quant-support, weights-vs-checkpoint, memory, memory-fit, chat-template, recipe, sampler
+
+  Predicted from config.json, the engine flags and the card, not measured. Memory follows each engine's own arithmetic, ported from its source (vLLM's KV cache groups and blocks, SGLang's mem_fraction_static formula, llama.cpp's sliding-window cells); the terms an engine measures at startup (vLLM's activation peak, non-torch memory and CUDA graph pool) are estimates and are marked as such. Checked against vLLM's own logged numbers: 16 llm-d-planner H100 runs, KV memory mean absolute error 0.33% (in-sample for one fitted factor); given the KV memory vLLM logged, 21 public logs, token count 1.07% and concurrency 3.95%; end to end on 9 public logs, median 7.63% with outliers past 100%; vision-language launches end to end on 10 public logs, median 5.96%; the CUDA graph term against the estimate vLLM printed, 10 held-out public logs, mean absolute error 0.38 GiB (scripts/serve-check-validation.ts). Template checks read files and render four fixed conversations with @huggingface/jinja (one passes the tool result as content parts, the form vLLM and SGLang use) to find calls the template never defines and tool results it drops; they cannot prove two stacks produce the same prompt.
 ```
 
 The FP8 build of Qwen3-30B-A3B at TP 4: the experts are 768 wide, a quarter is
@@ -737,8 +743,9 @@ $ npx neurarch serve-check Qwen/Qwen3-30B-A3B-FP8 --gpu h100 --gpus 4 -- vllm se
   Qwen/Qwen3-30B-A3B-FP8 on vLLM
   TP 4 x PP 1 x DP 1, 4 x h100-sxm (sm90), dtype bf16, weights fp8, KV cache auto
   served length 32768 (--max-model-len 32768); the model's derived maximum 40960
-  engine vLLM 0.32.0 (assumed; pass --vllm-version to change)
-  default assumed: gpu_memory_utilization 0.92 (vLLM >= 0.20.0 default)
+  engine vLLM 0.36.0 (assumed; pass --vllm-version to change)
+  default assumed: gpu_memory_utilization 0.92, the sizing before 0.34.0 (vLLM >= 0.34.0 defaults to 1.0 and sizes the KV cache after warmup; expect more than this estimate)
+  default assumed: block size 64 (vLLM >= 0.34.0 default; 16 before)
   default assumed: CUDA graph memory taken from the KV budget (vLLM >= 0.20.0)
   default assumed: max_num_batched_tokens 8192 (vllm serve default on H100 SXM (80 GB))
   default assumed: max_num_seqs 1024 (vllm serve default on H100 SXM (80 GB))
@@ -747,22 +754,25 @@ $ npx neurarch serve-check Qwen/Qwen3-30B-A3B-FP8 --gpu h100 --gpus 4 -- vllm se
                    - weights 7.25 GiB
                    - activation peak 2.32 GiB (estimate; vLLM measures this)
                    - non-torch (NCCL, CUDA) 2.10 GiB (estimate; vLLM measures this)
-                   - CUDA graphs 1.04 GiB (estimate; vLLM measures this)
-                   = KV cache 60.14 GiB: 164,229 blocks of 16 tokens (48 full)
+                   - CUDA graphs 0.76 GiB (estimate; vLLM measures this)
+                   = KV cache 60.42 GiB: 41,247 blocks of 64 tokens (48 full)
                    24,576 KV bytes per token over the full-length layers; one full-length request 0.75 GiB
-                   vLLM would print: GPU KV cache size: 2,627,664 tokens; Maximum concurrency for 32,768 tokens per request: 80.18x
-                   weights: fp8 weights (1 byte) with the embedding and LM head kept 16-bit
+                   vLLM would print: GPU KV cache size: 2,639,808 tokens; Maximum concurrency for 32,768 tokens per request: 80.56x
+                   weights: fp8 weights (1 byte) with the embedding and LM head kept 16-bit; within 4.0% of the checkpoint's 32.4 GB
                    card total: vLLM log, llm-d-planner accuracy report (H100-80GB "physical 79.19 GiB")
 
   block TP 4 leaves 192 columns of the expert FFN width per rank, not a multiple of the checkpoint's 128-wide quant block
         The checkpoint is block-quantized (weight_block_size [128, ...]); each rank's slice must hold whole blocks, and vLLM refuses at load ("... is not divisible by weight quantization block_n = 128").
-        fix: Use a TP size where 768 / TP is a multiple of 128 (1, 2), or enable expert parallelism so experts stay whole.
+        fix: Use a TP size where 768 / TP is a multiple of 128 and every other TP rule passes: 1, 2; or enable expert parallelism so experts stay whole.
         source: Qwen deployment docs, vLLM FP8 troubleshooting: the same block_n = 128 error, fixed by lower TP or expert parallelism (qwen.readthedocs.io/en/latest/deployment/vllm.html)
   info  MoE with 128 experts at TP 4 without expert parallelism
         Every expert is split 4 ways, so each rank multiplies 192-wide expert slices and all-reduces after every MoE layer. Expert parallelism keeps experts whole and sends tokens to them instead.
         fix: Try --enable-expert-parallel (EP = TP x DP) and compare throughput.
-  info  vLLM would log "GPU KV cache size: 2,627,664 tokens" and "Maximum concurrency for 32,768 tokens per request: 80.19x" (predicted)
-        Per GPU: budget 79.19 GiB x 0.92 = 72.85 GiB; weights 7.25 GiB + activation peak 2.32 GiB + non-torch (NCCL, CUDA) 2.10 GiB + CUDA graphs 1.04 GiB; KV 60.14 GiB (16-bit). Pool: 48 full layers in blocks of 16 tokens.
+  info  vLLM 0.36.0 sizes the KV cache after warmup from measured memory; the figures here are the earlier estimate
+        From 0.34.0 the extensible KV cache is on by default: the cache is committed after CUDA graph capture and warmup from the memory actually free, less a measured reserve and a margin, and gpu_memory_utilization defaults to 1.0. This estimate still holds back 8% of the card (79.19 GiB x 0.92). Upstream measured 4 to 10% more KV tokens than that on eight models on GB200, so expect the engine's own log to show more than the number here. Nothing in this check has been fitted to a 0.34 log.
+        source: https://github.com/vllm-project/vllm/pull/56492
+  info  vLLM would log "GPU KV cache size: 2,639,808 tokens" and "Maximum concurrency for 32,768 tokens per request: 80.56x" (predicted)
+        Per GPU: budget 79.19 GiB x 0.92 = 72.85 GiB; weights 7.25 GiB + activation peak 2.32 GiB + non-torch (NCCL, CUDA) 2.10 GiB + CUDA graphs 0.76 GiB; KV 60.42 GiB (16-bit). Pool: 48 full layers in blocks of 64 tokens.
   info  The template has a thinking block and no --reasoning-parser is set
         The reasoning text comes back inside message.content instead of reasoning_content, which breaks clients that hide or strip it.
         fix: Add --reasoning-parser qwen3.
@@ -770,8 +780,10 @@ $ npx neurarch serve-check Qwen/Qwen3-30B-A3B-FP8 --gpu h100 --gpus 4 -- vllm se
         Serving engines do not pad, so generation is unaffected; a fine-tune on this tokenizer that masks pad tokens out of the loss also masks every EOS, and the tuned model stops learning to stop.
         fix: For fine-tuning, set a distinct pad token.
 
-  checked: gpu-count, tp-heads, tp-kv-heads, tp-ffn, expert-parallel, context, quant-support, memory, memory-fit, chat-template, sampler
-  not checked: recipe: no vLLM recipe for "Qwen/Qwen3-30B-A3B-FP8" in the 215-recipe index (vllm-project/recipes@2338e9edec).
+  checked: gpu-count, tp-heads, tp-kv-heads, tp-ffn, tp-quant-group, expert-parallel, context, quant-support, weights-vs-checkpoint, memory, memory-fit, chat-template, sampler
+  not checked: recipe: no vLLM recipe for "Qwen/Qwen3-30B-A3B-FP8" in the 216-recipe index (vllm-project/recipes@ccb0ffae52).
+
+  Predicted from config.json, the engine flags and the card, not measured. Memory follows each engine's own arithmetic, ported from its source (vLLM's KV cache groups and blocks, SGLang's mem_fraction_static formula, llama.cpp's sliding-window cells); the terms an engine measures at startup (vLLM's activation peak, non-torch memory and CUDA graph pool) are estimates and are marked as such. Checked against vLLM's own logged numbers: 16 llm-d-planner H100 runs, KV memory mean absolute error 0.33% (in-sample for one fitted factor); given the KV memory vLLM logged, 21 public logs, token count 1.07% and concurrency 3.95%; end to end on 9 public logs, median 7.63% with outliers past 100%; vision-language launches end to end on 10 public logs, median 5.96%; the CUDA graph term against the estimate vLLM printed, 10 held-out public logs, mean absolute error 0.38 GiB (scripts/serve-check-validation.ts). Template checks read files and render four fixed conversations with @huggingface/jinja (one passes the tool result as content parts, the form vLLM and SGLang use) to find calls the template never defines and tool results it drops; they cannot prove two stacks produce the same prompt.
 ```
 
 The same MoE at TP 8, past its 4 KV heads:
@@ -781,8 +793,9 @@ $ npx neurarch serve-check Qwen/Qwen3-30B-A3B --gpu h100 --gpus 8 -- vllm serve 
   Qwen/Qwen3-30B-A3B on vLLM
   TP 8 x PP 1 x DP 1, 8 x h100-sxm (sm90), dtype bf16, weights unquantized, KV cache auto
   served length 32768 (--max-model-len 32768); the model's derived maximum 40960
-  engine vLLM 0.32.0 (assumed; pass --vllm-version to change)
-  default assumed: gpu_memory_utilization 0.92 (vLLM >= 0.20.0 default)
+  engine vLLM 0.36.0 (assumed; pass --vllm-version to change)
+  default assumed: gpu_memory_utilization 0.92, the sizing before 0.34.0 (vLLM >= 0.34.0 defaults to 1.0 and sizes the KV cache after warmup; expect more than this estimate)
+  default assumed: block size 64 (vLLM >= 0.34.0 default; 16 before)
   default assumed: CUDA graph memory taken from the KV budget (vLLM >= 0.20.0)
   default assumed: max_num_batched_tokens 8192 (vllm serve default on H100 SXM (80 GB))
   default assumed: max_num_seqs 1024 (vllm serve default on H100 SXM (80 GB))
@@ -791,11 +804,11 @@ $ npx neurarch serve-check Qwen/Qwen3-30B-A3B --gpu h100 --gpus 8 -- vllm serve 
                    - weights 7.11 GiB
                    - activation peak 2.32 GiB (estimate; vLLM measures this)
                    - non-torch (NCCL, CUDA) 2.10 GiB (estimate; vLLM measures this)
-                   - CUDA graphs 1.04 GiB (estimate; vLLM measures this)
-                   = KV cache 60.29 GiB: 164,625 blocks of 16 tokens (48 full)
+                   - CUDA graphs 0.76 GiB (estimate; vLLM measures this)
+                   = KV cache 60.57 GiB: 41,346 blocks of 64 tokens (48 full)
                    24,576 KV bytes per token over the full-length layers; one full-length request 0.75 GiB
-                   vLLM would print: GPU KV cache size: 2,634,000 tokens; Maximum concurrency for 32,768 tokens per request: 80.38x
-                   weights: 2 bytes per parameter (16-bit)
+                   vLLM would print: GPU KV cache size: 2,646,144 tokens; Maximum concurrency for 32,768 tokens per request: 80.75x
+                   weights: 2 bytes per parameter (16-bit); within 0.0% of the checkpoint's 61.1 GB
                    card total: vLLM log, llm-d-planner accuracy report (H100-80GB "physical 79.19 GiB")
                    TP 8 is past 4 KV heads: each rank holds 1 full KV head, so KV per GPU stops shrinking at TP 4 (vLLM max(1, kv_heads // tp); NVIDIA/TensorRT-LLM@8e4f13322e heuristics.py max(tp_size, num_key_value_heads))
 
@@ -805,17 +818,22 @@ $ npx neurarch serve-check Qwen/Qwen3-30B-A3B --gpu h100 --gpus 8 -- vllm serve 
   info  MoE with 128 experts at TP 8 without expert parallelism
         Every expert is split 8 ways, so each rank multiplies 96-wide expert slices and all-reduces after every MoE layer. Expert parallelism keeps experts whole and sends tokens to them instead.
         fix: Try --enable-expert-parallel (EP = TP x DP) and compare throughput.
-  info  vLLM would log "GPU KV cache size: 2,634,000 tokens" and "Maximum concurrency for 32,768 tokens per request: 80.38x" (predicted)
-        Per GPU: budget 79.19 GiB x 0.92 = 72.85 GiB; weights 7.11 GiB + activation peak 2.32 GiB + non-torch (NCCL, CUDA) 2.10 GiB + CUDA graphs 1.04 GiB; KV 60.29 GiB (16-bit, KV heads replicated past TP). Pool: 48 full layers in blocks of 16 tokens.
+  info  vLLM 0.36.0 sizes the KV cache after warmup from measured memory; the figures here are the earlier estimate
+        From 0.34.0 the extensible KV cache is on by default: the cache is committed after CUDA graph capture and warmup from the memory actually free, less a measured reserve and a margin, and gpu_memory_utilization defaults to 1.0. This estimate still holds back 8% of the card (79.19 GiB x 0.92). Upstream measured 4 to 10% more KV tokens than that on eight models on GB200, so expect the engine's own log to show more than the number here. Nothing in this check has been fitted to a 0.34 log.
+        source: https://github.com/vllm-project/vllm/pull/56492
+  info  vLLM would log "GPU KV cache size: 2,646,144 tokens" and "Maximum concurrency for 32,768 tokens per request: 80.75x" (predicted)
+        Per GPU: budget 79.19 GiB x 0.92 = 72.85 GiB; weights 7.11 GiB + activation peak 2.32 GiB + non-torch (NCCL, CUDA) 2.10 GiB + CUDA graphs 0.76 GiB; KV 60.57 GiB (16-bit, KV heads replicated past TP). Pool: 48 full layers in blocks of 64 tokens.
   info  The template has a thinking block and no --reasoning-parser is set
         The reasoning text comes back inside message.content instead of reasoning_content, which breaks clients that hide or strip it.
         fix: Add --reasoning-parser qwen3 (the vLLM recipe for Qwen/Qwen3-30B-A3B).
-        source: github.com/vllm-project/recipes/blob/2338e9edec/models/Qwen/Qwen3-30B-A3B.yaml
+        source: github.com/vllm-project/recipes/blob/ccb0ffae52/models/Qwen/Qwen3-30B-A3B.yaml
   info  pad_token_id 151643 is also an EOS id
         Serving engines do not pad, so generation is unaffected; a fine-tune on this tokenizer that masks pad tokens out of the loss also masks every EOS, and the tuned model stops learning to stop.
         fix: For fine-tuning, set a distinct pad token.
 
-  checked: gpu-count, tp-heads, tp-kv-heads, tp-ffn, expert-parallel, context, quant-support, memory, memory-fit, chat-template, recipe, sampler
+  checked: gpu-count, tp-heads, tp-kv-heads, tp-ffn, expert-parallel, context, quant-support, weights-vs-checkpoint, memory, memory-fit, chat-template, recipe, sampler
+
+  Predicted from config.json, the engine flags and the card, not measured. Memory follows each engine's own arithmetic, ported from its source (vLLM's KV cache groups and blocks, SGLang's mem_fraction_static formula, llama.cpp's sliding-window cells); the terms an engine measures at startup (vLLM's activation peak, non-torch memory and CUDA graph pool) are estimates and are marked as such. Checked against vLLM's own logged numbers: 16 llm-d-planner H100 runs, KV memory mean absolute error 0.33% (in-sample for one fitted factor); given the KV memory vLLM logged, 21 public logs, token count 1.07% and concurrency 3.95%; end to end on 9 public logs, median 7.63% with outliers past 100%; vision-language launches end to end on 10 public logs, median 5.96%; the CUDA graph term against the estimate vLLM printed, 10 held-out public logs, mean absolute error 0.38 GiB (scripts/serve-check-validation.ts). Template checks read files and render four fixed conversations with @huggingface/jinja (one passes the tool result as content parts, the form vLLM and SGLang use) to find calls the template never defines and tool results it drops; they cannot prove two stacks produce the same prompt.
 ```
 
 FP8 on an A100 (sm80): it loads, as weight-only:
@@ -825,8 +843,9 @@ $ npx neurarch serve-check Qwen/Qwen3-8B --gpu a100-40g -- vllm serve Qwen/Qwen3
   Qwen/Qwen3-8B on vLLM
   TP 1 x PP 1 x DP 1, 1 x a100-40g (sm80), dtype bf16, weights fp8, KV cache auto
   served length 32768 (--max-model-len 32768); the model's derived maximum 40960
-  engine vLLM 0.32.0 (assumed; pass --vllm-version to change)
-  default assumed: gpu_memory_utilization 0.92 (vLLM >= 0.20.0 default)
+  engine vLLM 0.36.0 (assumed; pass --vllm-version to change)
+  default assumed: gpu_memory_utilization 0.92, the sizing before 0.34.0 (vLLM >= 0.34.0 defaults to 1.0 and sizes the KV cache after warmup; expect more than this estimate)
+  default assumed: block size 64 (vLLM >= 0.34.0 default; 16 before)
   default assumed: CUDA graph memory taken from the KV budget (vLLM >= 0.20.0)
   default assumed: max_num_batched_tokens 2048 (vllm serve default on A100 (40 GB))
   default assumed: max_num_seqs 256 (vllm serve default on A100 (40 GB))
@@ -835,24 +854,30 @@ $ npx neurarch serve-check Qwen/Qwen3-8B --gpu a100-40g -- vllm serve Qwen/Qwen3
                    - weights 8.79 GiB
                    - activation peak 0.58 GiB (estimate; vLLM measures this)
                    - non-torch (NCCL, CUDA) 0.27 GiB (estimate; vLLM measures this)
-                   - CUDA graphs 1.04 GiB (estimate; vLLM measures this)
-                   = KV cache 25.70 GiB: 11,696 blocks of 16 tokens (36 full)
+                   - CUDA graphs 0.53 GiB (estimate; vLLM measures this)
+                   = KV cache 26.21 GiB: 2,982 blocks of 64 tokens (36 full)
                    147,456 KV bytes per token over the full-length layers; one full-length request 4.50 GiB
-                   vLLM would print: GPU KV cache size: 187,136 tokens; Maximum concurrency for 32,768 tokens per request: 5.71x
+                   vLLM would print: GPU KV cache size: 190,848 tokens; Maximum concurrency for 32,768 tokens per request: 5.82x
                    weights: fp8 weights (1 byte) with the embedding and LM head kept 16-bit
                    card total: derived: nvidia-smi 40960 MiB less the 468 MiB gap measured on H100
 
   warn  fp8 on A100 (40 GB) (sm80) is not native: it runs on a fallback kernel
-        vLLM v0.32.0 accepts it here (minimum sm75), but native fp8 kernels need sm89+. On this card it runs as weight-only W8A16 through the FP8 Marlin kernel: weights are stored in fp8, the matmuls run in 16 bits, so the memory saving is there and the FP8 compute speedup is not.
+        vLLM v0.36.0 accepts it here (minimum sm75), but native fp8 kernels need sm89+. On this card it runs as weight-only W8A16 through the FP8 Marlin kernel: weights are stored in fp8, the matmuls run in 16 bits, so the memory saving is there and the FP8 compute speedup is not.
         fix: Expect the memory saving and not the speedup; for native fp8 use an sm89+ card.
         source: vLLM docs, FP8 W8A8: "FP8 computation is supported on NVIDIA GPUs with compute capability >= 8.9"; "FP8 models will run on compute capability >= 7.5 (Turing) as weight-only W8A16, utilizing FP8 Marlin" (docs.vllm.ai/en/latest/features/quantization/llm_compressor/fp8/)
-  info  vLLM would log "GPU KV cache size: 187,136 tokens" and "Maximum concurrency for 32,768 tokens per request: 5.71x" (predicted)
-        Per GPU: budget 39.54 GiB x 0.92 = 36.38 GiB; weights 8.79 GiB + activation peak 0.58 GiB + non-torch (NCCL, CUDA) 0.27 GiB + CUDA graphs 1.04 GiB; KV 25.70 GiB (16-bit). Pool: 36 full layers in blocks of 16 tokens.
+  info  vLLM 0.36.0 sizes the KV cache after warmup from measured memory; the figures here are the earlier estimate
+        From 0.34.0 the extensible KV cache is on by default: the cache is committed after CUDA graph capture and warmup from the memory actually free, less a measured reserve and a margin, and gpu_memory_utilization defaults to 1.0. This estimate still holds back 8% of the card (39.54 GiB x 0.92). Upstream measured 4 to 10% more KV tokens than that on eight models on GB200, so expect the engine's own log to show more than the number here. Nothing in this check has been fitted to a 0.34 log.
+        source: https://github.com/vllm-project/vllm/pull/56492
+  info  vLLM would log "GPU KV cache size: 190,848 tokens" and "Maximum concurrency for 32,768 tokens per request: 5.82x" (predicted)
+        Per GPU: budget 39.54 GiB x 0.92 = 36.38 GiB; weights 8.79 GiB + activation peak 0.58 GiB + non-torch (NCCL, CUDA) 0.27 GiB + CUDA graphs 0.53 GiB; KV 26.21 GiB (16-bit). Pool: 36 full layers in blocks of 64 tokens.
   info  pad_token_id 151643 is also an EOS id
         Serving engines do not pad, so generation is unaffected; a fine-tune on this tokenizer that masks pad tokens out of the loss also masks every EOS, and the tuned model stops learning to stop.
         fix: For fine-tuning, set a distinct pad token.
 
   checked: gpu-count, tp-heads, tp-kv-heads, context, quant-support, memory, memory-fit, chat-template, recipe, sampler
+  not checked: weights-vs-checkpoint: --quantization fp8 changes the weights at load, so the stored size says nothing about what is on the GPU.
+
+  Predicted from config.json, the engine flags and the card, not measured. Memory follows each engine's own arithmetic, ported from its source (vLLM's KV cache groups and blocks, SGLang's mem_fraction_static formula, llama.cpp's sliding-window cells); the terms an engine measures at startup (vLLM's activation peak, non-torch memory and CUDA graph pool) are estimates and are marked as such. Checked against vLLM's own logged numbers: 16 llm-d-planner H100 runs, KV memory mean absolute error 0.33% (in-sample for one fitted factor); given the KV memory vLLM logged, 21 public logs, token count 1.07% and concurrency 3.95%; end to end on 9 public logs, median 7.63% with outliers past 100%; vision-language launches end to end on 10 public logs, median 5.96%; the CUDA graph term against the estimate vLLM printed, 10 held-out public logs, mean absolute error 0.38 GiB (scripts/serve-check-validation.ts). Template checks read files and render four fixed conversations with @huggingface/jinja (one passes the tool result as content parts, the form vLLM and SGLang use) to find calls the template never defines and tool results it drops; they cannot prove two stacks produce the same prompt.
 ```
 
 gpt-oss-20b (MXFP4 experts) on an A100. Current vLLM runs it there through the
@@ -863,8 +888,9 @@ $ npx neurarch serve-check openai/gpt-oss-20b --gpu a100-80g -- vllm serve opena
   openai/gpt-oss-20b on vLLM
   TP 1 x PP 1 x DP 1, 1 x a100-80g (sm80), dtype bf16, weights mxfp4, KV cache auto
   served length 131072 (not set: the engine derives it from the config); the model's derived maximum 131072
-  engine vLLM 0.32.0 (assumed; pass --vllm-version to change)
-  default assumed: gpu_memory_utilization 0.92 (vLLM >= 0.20.0 default)
+  engine vLLM 0.36.0 (assumed; pass --vllm-version to change)
+  default assumed: gpu_memory_utilization 0.92, the sizing before 0.34.0 (vLLM >= 0.34.0 defaults to 1.0 and sizes the KV cache after warmup; expect more than this estimate)
+  default assumed: block size 64 (vLLM >= 0.34.0 default; 16 before)
   default assumed: CUDA graph memory taken from the KV budget (vLLM >= 0.20.0)
   default assumed: max_num_batched_tokens 2048 (vllm serve default on A100 (80 GB))
 
@@ -872,21 +898,24 @@ $ npx neurarch serve-check openai/gpt-oss-20b --gpu a100-80g -- vllm serve opena
                    - weights 12.80 GiB
                    - activation peak 0.19 GiB (estimate; vLLM measures this)
                    - non-torch (NCCL, CUDA) 0.27 GiB (estimate; vLLM measures this)
-                   - CUDA graphs 1.04 GiB (estimate; vLLM measures this)
-                   = KV cache 58.52 GiB: 159,786 blocks of 16 tokens (12 sliding, 12 full)
+                   - CUDA graphs 0.36 GiB (estimate; vLLM measures this)
+                   = KV cache 59.19 GiB: 40,408 blocks of 64 tokens (12 sliding, 12 full)
                    49,152 KV bytes per token over the full-length layers; one full-length request 3.10 GiB
-                   vLLM would print: GPU KV cache size: 2,476,465 tokens; Maximum concurrency for 131,072 tokens per request: 18.89x
-                   weights: MXFP4 experts at 4.25 bits (4-bit values plus a shared 8-bit scale per 32) and everything else 16-bit, as gpt-oss's modules_to_not_convert lists
+                   vLLM would print: GPU KV cache size: 2,504,187 tokens; Maximum concurrency for 131,072 tokens per request: 19.10x
+                   weights: MXFP4 experts at 4.25 bits (4-bit values plus a shared 8-bit scale per 32) and everything else 16-bit, as gpt-oss's modules_to_not_convert lists; within 0.1% of the checkpoint's 13.8 GB
                    card total: vLLM log "total_gpu_memory (79.15GiB)" on A100-SXM4-80GB (github.com/vllm-project/vllm/issues/18446)
                    12 sliding-window layers (window 128): each holds at most the window plus the tokens in flight, not the whole sequence (vllm-project/vllm@83c9a547bf SlidingWindowSpec)
 
   warn  mxfp4 on A100 (80 GB) (sm80) is not native: it runs on a fallback kernel
-        vLLM v0.32.0 accepts it here (minimum sm80), but native mxfp4 kernels need sm90+. On this card it runs on Ampere and Ada through the Marlin MXFP4 MoE kernel (weight-only), not the Hopper / Blackwell MXFP4 path.
+        vLLM v0.36.0 accepts it here (minimum sm80), but native mxfp4 kernels need sm90+. On this card it runs on Ampere and Ada through the Marlin MXFP4 MoE kernel (weight-only), not the Hopper / Blackwell MXFP4 path.
         fix: Expect the memory saving and not the speedup; for native mxfp4 use an sm90+ card.
         source: vLLM gpt-oss recipe: "GPT-OSS works on Ampere devices by default, using the TRITON_ATTN attention backend and Marlin MXFP4 MoE"; the quantization table footnote: "Turing does not support Marlin MXFP4" (docs.vllm.ai/projects/recipes/en/latest/OpenAI/GPT-OSS.html)
-  warn  --max-num-seqs 64, but at most 18 requests fit at the full 131072 tokens
-        vLLM's pool would hold 159,786 blocks of 16 tokens; a full-length request takes 8,457. Shorter requests pack more, but once long ones arrive the scheduler preempts or queues past ~18.
-        fix: Set the flag to what fits (18), shorten the max length, use an fp8 KV cache, or add GPUs as DP replicas.
+  warn  --max-num-seqs 64, but at most 19 requests fit at the full 131072 tokens
+        vLLM's pool would hold 40,408 blocks of 64 tokens; a full-length request takes 2,115. Shorter requests pack more, but once long ones arrive the scheduler preempts or queues past ~19.
+        fix: Set the flag to what fits (19), shorten the max length, use an fp8 KV cache, or add GPUs as DP replicas.
+  info  vLLM 0.36.0 sizes the KV cache after warmup from measured memory; the figures here are the earlier estimate
+        From 0.34.0 the extensible KV cache is on by default: the cache is committed after CUDA graph capture and warmup from the memory actually free, less a measured reserve and a margin, and gpu_memory_utilization defaults to 1.0. This estimate still holds back 8% of the card (79.15 GiB x 0.92). Upstream measured 4 to 10% more KV tokens than that on eight models on GB200, so expect the engine's own log to show more than the number here. Nothing in this check has been fitted to a 0.34 log.
+        source: https://github.com/vllm-project/vllm/pull/56492
   info  gpt-oss: the Jinja chat template in the repo was reported to diverge from the harmony training format (not vLLM)
         Same weights, same payload, same harness: 0.400 on vllm-mlx against 0.650 on Ollama on a 20-task agentic benchmark. The bundled template differs from harmony in developer-block order, tool-call header placement and tool-result wrapping. An engine that renders the Jinja template inherits that; vLLM renders gpt-oss through openai-harmony instead.
         fix: No change needed on this engine; keep it in mind if the deployment moves.
@@ -895,7 +924,9 @@ $ npx neurarch serve-check openai/gpt-oss-20b --gpu a100-80g -- vllm serve opena
         Serving engines do not pad, so generation is unaffected; a fine-tune on this tokenizer that masks pad tokens out of the loss also masks every EOS, and the tuned model stops learning to stop.
         fix: For fine-tuning, set a distinct pad token.
 
-  checked: gpu-count, tp-heads, tp-kv-heads, expert-parallel, context, quant-support, memory, memory-fit, chat-template, recipe, known:gpt-oss-jinja-vs-harmony, sampler
+  checked: gpu-count, tp-heads, tp-kv-heads, expert-parallel, context, quant-support, weights-vs-checkpoint, memory, memory-fit, chat-template, recipe, known:gpt-oss-jinja-vs-harmony, sampler
+
+  Predicted from config.json, the engine flags and the card, not measured. Memory follows each engine's own arithmetic, ported from its source (vLLM's KV cache groups and blocks, SGLang's mem_fraction_static formula, llama.cpp's sliding-window cells); the terms an engine measures at startup (vLLM's activation peak, non-torch memory and CUDA graph pool) are estimates and are marked as such. Checked against vLLM's own logged numbers: 16 llm-d-planner H100 runs, KV memory mean absolute error 0.33% (in-sample for one fitted factor); given the KV memory vLLM logged, 21 public logs, token count 1.07% and concurrency 3.95%; end to end on 9 public logs, median 7.63% with outliers past 100%; vision-language launches end to end on 10 public logs, median 5.96%; the CUDA graph term against the estimate vLLM printed, 10 held-out public logs, mean absolute error 0.38 GiB (scripts/serve-check-validation.ts). Template checks read files and render four fixed conversations with @huggingface/jinja (one passes the tool result as content parts, the form vLLM and SGLang use) to find calls the template never defines and tool results it drops; they cannot prove two stacks produce the same prompt.
 ```
 
 llama.cpp with `-c` past the model's context, and llama.cpp's own sampling
@@ -934,8 +965,9 @@ $ npx neurarch serve-check Qwen/Qwen3-8B --gpu h100 --against Qwen/Qwen2.5-7B-In
   Qwen/Qwen3-8B on vLLM
   TP 1 x PP 1 x DP 1, 1 x h100-sxm (sm90), dtype bf16, weights unquantized, KV cache auto
   served length 32768 (--max-model-len 32768); the model's derived maximum 40960
-  engine vLLM 0.32.0 (assumed; pass --vllm-version to change)
-  default assumed: gpu_memory_utilization 0.92 (vLLM >= 0.20.0 default)
+  engine vLLM 0.36.0 (assumed; pass --vllm-version to change)
+  default assumed: gpu_memory_utilization 0.92, the sizing before 0.34.0 (vLLM >= 0.34.0 defaults to 1.0 and sizes the KV cache after warmup; expect more than this estimate)
+  default assumed: block size 64 (vLLM >= 0.34.0 default; 16 before)
   default assumed: CUDA graph memory taken from the KV budget (vLLM >= 0.20.0)
   default assumed: max_num_batched_tokens 8192 (vllm serve default on H100 SXM (80 GB))
   default assumed: max_num_seqs 1024 (vllm serve default on H100 SXM (80 GB))
@@ -944,15 +976,18 @@ $ npx neurarch serve-check Qwen/Qwen3-8B --gpu h100 --against Qwen/Qwen2.5-7B-In
                    - weights 15.26 GiB
                    - activation peak 2.32 GiB (estimate; vLLM measures this)
                    - non-torch (NCCL, CUDA) 0.27 GiB (estimate; vLLM measures this)
-                   - CUDA graphs 1.04 GiB (estimate; vLLM measures this)
-                   = KV cache 53.97 GiB: 24,562 blocks of 16 tokens (36 full)
+                   - CUDA graphs 0.64 GiB (estimate; vLLM measures this)
+                   = KV cache 54.37 GiB: 6,185 blocks of 64 tokens (36 full)
                    147,456 KV bytes per token over the full-length layers; one full-length request 4.50 GiB
-                   vLLM would print: GPU KV cache size: 392,992 tokens; Maximum concurrency for 32,768 tokens per request: 11.99x
-                   weights: 2 bytes per parameter (16-bit)
+                   vLLM would print: GPU KV cache size: 395,840 tokens; Maximum concurrency for 32,768 tokens per request: 12.08x
+                   weights: 2 bytes per parameter (16-bit); within 0.0% of the checkpoint's 16.4 GB
                    card total: vLLM log, llm-d-planner accuracy report (H100-80GB "physical 79.19 GiB")
 
-  info  vLLM would log "GPU KV cache size: 392,992 tokens" and "Maximum concurrency for 32,768 tokens per request: 11.99x" (predicted)
-        Per GPU: budget 79.19 GiB x 0.92 = 72.85 GiB; weights 15.26 GiB + activation peak 2.32 GiB + non-torch (NCCL, CUDA) 0.27 GiB + CUDA graphs 1.04 GiB; KV 53.97 GiB (16-bit). Pool: 36 full layers in blocks of 16 tokens.
+  info  vLLM 0.36.0 sizes the KV cache after warmup from measured memory; the figures here are the earlier estimate
+        From 0.34.0 the extensible KV cache is on by default: the cache is committed after CUDA graph capture and warmup from the memory actually free, less a measured reserve and a margin, and gpu_memory_utilization defaults to 1.0. This estimate still holds back 8% of the card (79.19 GiB x 0.92). Upstream measured 4 to 10% more KV tokens than that on eight models on GB200, so expect the engine's own log to show more than the number here. Nothing in this check has been fitted to a 0.34 log.
+        source: https://github.com/vllm-project/vllm/pull/56492
+  info  vLLM would log "GPU KV cache size: 395,840 tokens" and "Maximum concurrency for 32,768 tokens per request: 12.08x" (predicted)
+        Per GPU: budget 79.19 GiB x 0.92 = 72.85 GiB; weights 15.26 GiB + activation peak 2.32 GiB + non-torch (NCCL, CUDA) 0.27 GiB + CUDA graphs 0.64 GiB; KV 54.37 GiB (16-bit). Pool: 36 full layers in blocks of 64 tokens.
   info  pad_token_id 151643 is also an EOS id
         Serving engines do not pad, so generation is unaffected; a fine-tune on this tokenizer that masks pad tokens out of the loss also masks every EOS, and the tuned model stops learning to stop.
         fix: For fine-tuning, set a distinct pad token.
@@ -988,12 +1023,14 @@ $ npx neurarch serve-check Qwen/Qwen3-8B --gpu h100 --against Qwen/Qwen2.5-7B-In
         Same engine flags and card, computed for both models.
   info  KV bytes per token per GPU: 57,344 -> 147,456
         Same engine flags and card, computed for both models.
-  info  concurrent full-length sequences (upper bound): 31 -> 11
+  info  concurrent full-length sequences (upper bound): 31 -> 12
         Same engine flags and card, computed for both models.
   info  derived maximum length: 32768 -> 40960
         Same engine flags and card, computed for both models.
 
-  checked: gpu-count, tp-heads, tp-kv-heads, context, quant-support, memory, memory-fit, chat-template, recipe, sampler, change
+  checked: gpu-count, tp-heads, tp-kv-heads, context, quant-support, weights-vs-checkpoint, memory, memory-fit, chat-template, recipe, sampler, change
+
+  Predicted from config.json, the engine flags and the card, not measured. Memory follows each engine's own arithmetic, ported from its source (vLLM's KV cache groups and blocks, SGLang's mem_fraction_static formula, llama.cpp's sliding-window cells); the terms an engine measures at startup (vLLM's activation peak, non-torch memory and CUDA graph pool) are estimates and are marked as such. Checked against vLLM's own logged numbers: 16 llm-d-planner H100 runs, KV memory mean absolute error 0.33% (in-sample for one fitted factor); given the KV memory vLLM logged, 21 public logs, token count 1.07% and concurrency 3.95%; end to end on 9 public logs, median 7.63% with outliers past 100%; vision-language launches end to end on 10 public logs, median 5.96%; the CUDA graph term against the estimate vLLM printed, 10 held-out public logs, mean absolute error 0.38 GiB (scripts/serve-check-validation.ts). Template checks read files and render four fixed conversations with @huggingface/jinja (one passes the tool result as content parts, the form vLLM and SGLang use) to find calls the template never defines and tool results it drops; they cannot prove two stacks produce the same prompt.
 ```
 
 Every run ends with the basis paragraph, left out above: what is predicted,
